@@ -34,6 +34,12 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 .brief h3 { margin: 16px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
 .brief ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 .twist { margin: -6px 0 16px; padding: 8px 12px; border-left: 3px solid var(--teal); background: var(--code); border-radius: 0 7px 7px 0; }
+.mine { margin: -6px 0 16px; padding: 8px 12px; border-left: 3px solid var(--violet); background: var(--code); border-radius: 0 7px 7px 0; }
+.pic { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.pic p { margin: 0 0 8px; }
+.pic .ptext { font-size: 12.5px; line-height: 1.55; color: var(--soft); background: var(--code); border: 1px solid var(--line); border-radius: 7px; padding: 10px; max-height: 120px; overflow-y: auto; }
+.pic button { padding: 5px 11px; font-size: 12.5px; margin-top: 8px; }
+textarea#mine { min-height: 64px; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .fade { animation: fadein .35s ease; }
 @keyframes fadein { from { opacity: .2; transform: translateY(3px); } to { opacity: 1; transform: none; } }
@@ -65,6 +71,11 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 
   <div class="fields">
     <section class="card fields">
+      <h2 style="margin:0">Got part of an idea already?</h2>
+      <textarea id="mine" maxlength="300" placeholder="A waterfall, a lox barn, a ship on the roof, my friend's old house..." aria-label="Your own idea"></textarea>
+      <p class="small muted" style="margin:0" id="mine-help">Type a few words and roll. Rolls lean toward ideas that match, and your part shows on the blueprint. Leave it blank for a fully random roll.</p>
+    </section>
+    <section class="card fields">
       <h2 style="margin:0">How big?</h2>
       <div class="sizes" id="sizes" role="group" aria-label="Build size">
         <button type="button" data-size="quick">Quick build</button>
@@ -87,7 +98,7 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
     </section>
   </div>
 </main>
-<footer class="wrap site">About 100 hand-written ideas, mixed with biomes, styles and twists. A roll skips the last 20 ideas you saw. We count page visits, nothing personal.</footer>
+<footer class="wrap site">About 100 hand-written ideas, mixed with biomes, styles and twists. A roll skips the last 20 ideas you saw, and leans toward your own words if you add some. We count page visits, nothing personal.</footer>
 <div id="toast" class="toast" hidden role="status"></div>
 
 <script>
@@ -128,6 +139,33 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
     weekend: { label: 'Weekend project', time: '3 to 5 hours', musts: 3 },
     showcase: { label: 'Showcase', time: '5 hours or more (big enough to count as a Showcase Build)', musts: 5 }
   };
+  // Picture prompt: how each biome and style should look in an image
+  var BIOME_PIC = {
+    'Black Forest': 'in a dark, dense forest of tall firs and pines, moss and roots underfoot, shafts of light breaking through the canopy',
+    'Meadows': 'in green rolling meadows with birch and oak trees, wildflowers in the grass, soft warm daylight',
+    'Mistlands': 'in a jagged landscape of black rock and twisted trees, thick drifting fog, faint glowing lights through the mist',
+    'Mountains': 'high on a snowy mountain slope, wind-blown snow, jagged peaks, cold blue light',
+    'Ocean': 'on a rocky northern coastline beside a dark rolling sea, waves breaking against the rocks',
+    'Plains': 'on wide golden grass plains with scattered ancient stone ruins, low warm sun and long shadows',
+    'Swamp': 'in a murky swamp with dark still water, huge gnarled ancient trees, hanging moss and low green fog'
+  };
+  var STYLE_PIC = {
+    'Classic Viking': 'classic Norse longhouse construction with heavy timber, carved beams and steep roofs',
+    'Cozy cottage': 'a small cozy cottage feel, warm firelight in the windows',
+    'Dvergr inspired': 'dark stone and black marble with angular dwarven-style shapes and blue-white lanterns',
+    'Elegant and grand': 'grand and elegant Norse architecture, tall carved pillars and fine woodwork',
+    'Fortified': 'fortified with log palisades, stone walls and defensive towers',
+    'Overgrown': 'old and overgrown, vines and moss creeping over everything',
+    'Rustic and patched together': 'rustic and patched together from mismatched timber, stone and old repairs',
+    'Stone and marble': 'built mostly of cut stone and pale marble',
+    'Storybook': 'a slightly whimsical storybook shape, crooked roofs and odd windows, but still grounded and real',
+    'Weathered and old': 'weathered and old, sun-bleached wood and worn stone',
+    'Dark and gloomy': 'dark and gloomy, black timber, little light, ominous mood',
+    'Bright and colorful': 'painted wood in bold colors, banners and dyed cloth',
+    'Tall and skinny': 'tall and narrow, stacked several stories high',
+    'Low and wide': 'low and wide, sprawling close to the ground'
+  };
+  var PIC_LOOK = 'Viking-age Norse world, handcrafted timber, stone and thatch with weathered real textures, realistic atmospheric lighting, volumetric fog and light rays, moody and grounded, cinematic wide shot, highly detailed. Not cartoon, not anime, not stylized, no text.';
   var KEY = 'buildersBuildTimer.v1';   // the Projects page's saved data (for "Start a project with this")
   // ==================================================
 
@@ -150,9 +188,20 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
   var B = store('bp2') || {}, locks = store('locks2') || {}, size = store('size') || 'weekend';
   var recent = store('recent') || [];   // the last few ideas, so a roll doesn't land on one you just saw
 
+  // The player's own words: rolls lean toward ideas that use the same words
+  var STOP = ' a an and are but for from have her his into its just like more not that the their them then there they this was what when with your about some want wants something maybe kind sort really very ';
+  function words(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).map(function (w) { return w.replace(/'s$/, '').replace(/s$/, ''); }).filter(function (w) { return w.length > 2 && STOP.indexOf(' ' + w + ' ') === -1; }); }
+  function score(x, ws) { var hay = ' ' + words([x.t, x.k, x.s, x.d.join(' '), (x.b || []).join(' ')].join(' ')).join(' ') + ' '; return ws.reduce(function (n, w) { return n + (hay.indexOf(' ' + w + ' ') !== -1 ? 1 : 0); }, 0); }
   function rollPart(k) {
     if (k === 'idea') {
       var fresh = IDEAS.filter(function (x) { return recent.indexOf(x.t) === -1 && (!locks.biome || !x.b || x.b.indexOf(B.biome) !== -1); });
+      var ws = words(B.mine);
+      if (ws.length) {
+        // with your own words, any matching idea can come up again, just not the last two you saw
+        var pool = IDEAS.filter(function (x) { return recent.slice(0, 2).indexOf(x.t) === -1 && (!locks.biome || !x.b || x.b.indexOf(B.biome) !== -1); }), best = 0;
+        pool.forEach(function (x) { best = Math.max(best, score(x, ws)); });
+        if (best > 0) fresh = pool.filter(function (x) { return score(x, ws) >= Math.max(1, best - 1); });
+      }
       B.idea = pick(fresh.length ? fresh : IDEAS).t;
       recent.unshift(B.idea); recent = recent.slice(0, 20); store('recent', recent);
     }
@@ -168,7 +217,16 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
   }
   function title() { return idea(B.idea).t; }
   function where() { var b = BIOMES.find(function (x) { return x[0] === B.biome; }); return b ? b[1] : ''; }
-  function story() { return idea(B.idea).s + (B.twist && B.twist !== NO_TWIST ? '\nTwist: ' + B.twist : ''); }
+  function mine() { return String(B.mine || '').trim(); }
+  function picPrompt() {
+    var I = idea(B.idea), tw = B.twist && B.twist !== NO_TWIST ? ' Building idea: ' + B.twist.replace(/\.$/, '').toLowerCase() + '.' : '';
+    var name = I.t.charAt(0).toLowerCase() + I.t.slice(1);
+    return (/^[aeiou]/i.test(name) ? 'An ' : 'A ') + name + ' ' + (BIOME_PIC[B.biome] || '') + '. ' + I.s +
+      (mine() ? ' Include: ' + mine().replace(/\.$/, '') + '.' : '') +
+      ' The building is ' + (STYLE_PIC[B.style] || B.style.toLowerCase()) + '.' + tw +
+      ' Details: ' + musts().map(function (m) { return m.charAt(0).toLowerCase() + m.slice(1); }).join(', ') + '. ' + PIC_LOOK;
+  }
+  function story() { return (mine() ? 'Your part: ' + mine() + '\n' : '') + idea(B.idea).s + (B.twist && B.twist !== NO_TWIST ? '\nTwist: ' + B.twist : ''); }
   function musts() { return (B.musts || []).slice(0, SIZES[size].musts); }
 
   function draw(anim) {
@@ -176,11 +234,14 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
     $('brief').innerHTML = '<div' + (anim ? ' class="fade"' : '') + '>' +
       '<p class="kicker">Odin\'s Blueprint · ' + esc(I.k) + '</p><h2 class="bt">' + esc(I.t) + '</h2>' +
       '<h3 style="margin-top:4px">Inspiration</h3><p class="story">' + esc(I.s) + '</p>' +
+      (mine() ? '<p class="mine"><b>Your part:</b> ' + esc(mine()) + '</p>' : '') +
       (B.twist && B.twist !== NO_TWIST ? '<p class="twist"><b>Twist:</b> ' + esc(B.twist) + '</p>' : '') +
       '<div class="meta"><span class="chip type">' + esc(B.style) + '</span><span class="chip">' + esc(B.biome) + '</span><span class="chip">' + esc(S.label) + '</span><span class="chip">' + esc(S.time.split(' (')[0]) + '</span></div>' +
       '<h3>Ideas for things you could add</h3><ul>' + musts().map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' +
       '<h3>Time</h3><p style="margin:0">' + esc(S.time) + '</p>' +
-      '<p class="small muted" style="margin:16px 0 0">Treat this as a starting point. Change anything you like and make it your own.</p></div>';
+      '<p class="small muted" style="margin:16px 0 0">Treat this as a starting point. Change anything you like and make it your own.</p>' +
+      '<div class="pic"><p class="small">Want a visual image of this idea? Copy the prompt below and paste it into whatever AI tool you use.</p>' +
+      '<div class="ptext" id="ptext">' + esc(picPrompt()) + '</div><button type="button" class="ghost" id="pcopy">Copy prompt</button></div></div>';
     $('parts').innerHTML = PARTS.map(function (p) {
       return '<div class="part"><label for="p-' + p.k + '">' + esc(p.label) + '</label><select id="p-' + p.k + '" data-k="' + p.k + '">' +
         p.list.map(function (o) { return '<option' + (o === B[p.k] ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' +
@@ -194,6 +255,14 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
   }
 
   $('roll').addEventListener('click', function () { roll(); });
+  $('mine').value = B.mine || '';
+  var mt; $('mine').addEventListener('input', function () { B.mine = this.value; store('bp2', B); clearTimeout(mt); mt = setTimeout(function () { draw(); }, 250); });
+  $('brief').addEventListener('click', function (e) {
+    if (!e.target.closest('#pcopy')) return;
+    var text = picPrompt(), done = function () { toast('Prompt copied'); };
+    try { navigator.clipboard.writeText(text).then(done, function () { fallback(text); }); } catch (err) { fallback(text); }
+  });
+  function fallback(text) { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Prompt copied'); } catch (e) { toast('Select the prompt and copy it by hand'); } ta.remove(); }
   $('sizes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; size = b.dataset.size; store('size', size); draw(true); });
   $('parts').addEventListener('change', function (e) {
     var k = e.target.dataset.k; if (!k) return; B[k] = e.target.value;
