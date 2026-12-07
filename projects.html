@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Projects · Builders Toolbox</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="pieces-data.js"></script>
 <style>
@@ -42,6 +42,9 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
 .bigbtn { width: 100%; font-size: 18px; padding: 13px; border-radius: 10px; letter-spacing: .04em; }
 .bigbtn.start { background: var(--go); border-color: var(--go); color: var(--go-ink); }
 .bigbtn.stop { background: var(--stop); border-color: var(--stop); color: #fff; }
+.bigbtn.pause { background: var(--card); border-color: var(--warn); color: var(--warn); }
+.bigrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.clock.paused { color: var(--warn); }
 .total { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .total b { font-family: var(--f-mono); font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
 .cmd { font-family: var(--f-mono); font-size: 12.5px; background: var(--code); border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -97,7 +100,7 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
     <a href="index.html">Home</a>
     <a href="projects.html" aria-current="page">Projects</a>
     <a href="quests.html">Quests &amp; Activities</a>
-    <a href="signs.html">Signs</a>
+    <a href="signs.html">Sign Studio</a>
     <a href="blueprints.html">Odin's Blueprints</a>
     <a href="links.html">Links &amp; Guides</a>
   </div></nav>
@@ -277,9 +280,19 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
     S.running = { pid: pid, start: Date.now(), note: note };
     save(); render(); toast('Timing ' + proj(pid).name);
   }
+  // Time on the clock, minus any time spent paused
+  function elapsed(r) { return (r.pausedAt || Date.now()) - r.start - (r.pausedMs || 0); }
+  function pause() {
+    var r = S.running; if (!r || r.pausedAt) return;
+    r.pausedAt = Date.now(); save(); render(); toast('Paused. Press Resume when you get back.');
+  }
+  function resume() {
+    var r = S.running; if (!r || !r.pausedAt) return;
+    r.pausedMs = (r.pausedMs || 0) + (Date.now() - r.pausedAt); delete r.pausedAt; save(); render(); toast('Back to it');
+  }
   function stop(quiet) {
     var r = S.running; if (!r) return;
-    var end = Date.now(), mins = Math.round((end - r.start) / 60000);
+    var end = Date.now(), mins = Math.round(elapsed(r) / 60000);
     var noteEl = $('t-note'), note = (noteEl && sel === r.pid && noteEl.value.trim()) || r.note || '';
     S.running = null;
     if (mins >= 1) { S.sessions.push({ id: uid(), pid: r.pid, start: r.start, end: end, mins: mins, note: note, submittedAt: null }); if (!quiet) toast('Logged ' + hm(mins) + ' on ' + ((proj(r.pid) || {}).name || 'project')); }
@@ -289,8 +302,8 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
   function tick() {
     var r = S.running;
     if (r && proj(r.pid)) {
-      var t = hms(Date.now() - r.start);
-      document.title = '⏱ ' + t + ' · ' + proj(r.pid).name;
+      var t = hms(elapsed(r));
+      document.title = (r.pausedAt ? '⏸ ' : '⏱ ') + t + ' · ' + proj(r.pid).name;
       var c = $('t-clock'); if (c && sel === r.pid) c.textContent = t;
       var b = document.querySelector('#runbar .t'); if (b) b.textContent = t;
     } else document.title = 'Projects · Builders Toolbox';
@@ -362,6 +375,8 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
     if (!p) return;
     if (act === 'start') start(p.id);
     else if (act === 'stop') stop();
+    else if (act === 'pause') pause();
+    else if (act === 'resume') resume();
     else if (act === 'copy') { var c = command(p); copy(c.text, 'Command copied. Paste it in Discord and add your pictures.'); }
     else if (act === 'done') { var list = open(p.id), now = Date.now(); list.forEach(function (s) { s.submittedAt = now; }); save(); render(); toast('Submitted ' + hm(sum(list)) + '. ' + p.name + ' moved to Submitted projects.'); }
     else if (act === 'edit') openForm(p);
@@ -385,7 +400,7 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
   });
   $('runbar').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.act === 'stop') stop(); else { sel = S.running.pid; render(); }
+    if (b.dataset.act === 'stop') stop(); else if (b.dataset.act === 'pause') pause(); else if (b.dataset.act === 'resume') resume(); else { sel = S.running.pid; render(); }
   });
   $('h-list').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -543,7 +558,7 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
     $('p-list').innerHTML = active.length ? active.map(function (p) {
       var mins = sum(open(p.id)), run = r && r.pid === p.id;
       return '<button type="button" class="pitem" data-id="' + p.id + '" aria-current="' + (p.id === sel) + '">' +
-        '<span class="nm">' + (run ? '<span class="pulse" aria-hidden="true"></span>' : '') + esc(p.name) + '</span>' +
+        '<span class="nm">' + (run && !r.pausedAt ? '<span class="pulse" aria-hidden="true"></span>' : '') + esc(p.name) + '</span>' +
         '<span class="hr">' + (mins ? hrs(mins) + ' h' : '') + '</span><span class="ty">' + esc(p.type) + '</span></button>';
     }).join('') : ordered.length ? '<p class="small muted" style="margin:0">Nothing active. Start a new one, or open one under Submitted projects.</p>'
       : '<p class="small muted" style="margin:0">No projects yet.</p><div class="btns" style="margin-top:10px"><button type="button" data-act="example">Show me an example</button></div>';
@@ -551,8 +566,8 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
     // running bar (when the timer is on a project you're not looking at)
     if (r && r.pid !== sel) {
       $('runbar').hidden = false;
-      $('runbar').innerHTML = '<span><span class="pulse" aria-hidden="true"></span>Timing ' + esc(proj(r.pid).name) + ' · <span class="t">' + hms(Date.now() - r.start) + '</span></span>' +
-        '<span class="btns"><button type="button" data-act="go">Open it</button><button type="button" class="danger" data-act="stop">■ Stop</button></span>';
+      $('runbar').innerHTML = '<span>' + (r.pausedAt ? '⏸ Paused on ' : '<span class="pulse" aria-hidden="true"></span>Timing ') + esc(proj(r.pid).name) + ' · <span class="t">' + hms(elapsed(r)) + '</span></span>' +
+        '<span class="btns"><button type="button" data-act="go">Open it</button>' + (r.pausedAt ? '<button type="button" data-act="resume">▶ Resume</button>' : '<button type="button" data-act="pause">❚❚ Pause</button>') + '<button type="button" class="danger" data-act="stop">■ Stop</button></span>';
     } else $('runbar').hidden = true;
 
     // detail
@@ -577,9 +592,10 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
         (p.brief.musts || []).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></details></section>';
       // timer
       html += '<section class="card"><h2>Timer</h2>' +
-        '<div id="t-clock" class="clock' + (run ? '' : ' idle') + '">' + (run ? hms(Date.now() - r.start) : '0:00:00') + '</div>' +
-        '<div class="clock-sub">' + (run ? '<span class="pulse" aria-hidden="true"></span>Running since ' + esc(time(r.start)) : (r ? 'Starting this stops ' + esc(proj(r.pid).name) + '.' : 'Press Start when you begin building.')) + '</div>' +
-        (run ? '<button type="button" class="bigbtn stop" data-act="stop">■ STOP</button>' : '<button type="button" class="bigbtn start" data-act="start">▶ START</button>') +
+        '<div id="t-clock" class="clock' + (run ? (r.pausedAt ? ' paused' : '') : ' idle') + '">' + (run ? hms(elapsed(r)) : '0:00:00') + '</div>' +
+        '<div class="clock-sub">' + (run ? (r.pausedAt ? 'Paused at ' + esc(time(r.pausedAt)) + '. Paused time doesn\'t count.' : '<span class="pulse" aria-hidden="true"></span>Running since ' + esc(time(r.start))) : (r ? 'Starting this stops ' + esc(proj(r.pid).name) + '.' : 'Press Start when you begin building.')) + '</div>' +
+        (run ? '<div class="bigrow">' + (r.pausedAt ? '<button type="button" class="bigbtn start" data-act="resume">▶ RESUME</button>' : '<button type="button" class="bigbtn pause" data-act="pause">❚❚ PAUSE</button>') +
+          '<button type="button" class="bigbtn stop" data-act="stop">■ STOP</button></div>' : '<button type="button" class="bigbtn start" data-act="start">▶ START</button>') +
         '<div class="field" style="margin-top:12px"><label for="t-note">Note for this session (optional)</label><input id="t-note" type="text" maxlength="120" placeholder="Roof and lighting" value="' + esc(run ? r.note : '') + '"></div>' +
         '<details style="margin-top:14px"><summary>Forgot the timer? Add time by hand</summary><div class="fields" style="margin-top:10px">' +
           '<div class="row2"><div class="field"><label for="m-date">Date</label><input id="m-date" type="date" value="' + new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) + '"></div>' +

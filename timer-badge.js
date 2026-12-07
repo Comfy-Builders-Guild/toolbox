@@ -1,5 +1,5 @@
 // Builders Toolbox: floating timer. Shows in the bottom-right corner of any toolbox page
-// while a project timer is running, with Open and Stop. Add <script src="timer-badge.js" defer></script> to a page.
+// while a project timer is running, with Open, Pause/Resume and Stop. Add <script src="timer-badge.js" defer></script> to a page.
 (function () {
   var KEY = 'buildersBuildTimer.v1';
   var el = null;
@@ -14,17 +14,27 @@
       el.className = 'tbadge';
       el.setAttribute('role', 'status');
       el.innerHTML = '<span class="pulse" aria-hidden="true"></span><a class="tb-open" href="projects.html"><span class="tb-t"></span><span class="tb-n"></span></a>' +
-        '<button type="button" class="tb-stop" aria-label="Stop the timer">■ Stop</button>';
+        '<button type="button" class="tb-pause" aria-label="Pause the timer">❚❚</button><button type="button" class="tb-stop" aria-label="Stop the timer">■ Stop</button>';
       document.body.appendChild(el);
       el.querySelector('.tb-stop').addEventListener('click', stop);
+      el.querySelector('.tb-pause').addEventListener('click', pauseOrResume);
     }
     el.hidden = false;
-    el.querySelector('.tb-t').textContent = hms(Date.now() - r.start);
+    el.querySelector('.tb-t').textContent = hms(elapsed(r));
+    el.classList.toggle('paused', !!r.pausedAt);
+    var pb = el.querySelector('.tb-pause'); pb.textContent = r.pausedAt ? '▶' : '❚❚'; pb.setAttribute('aria-label', r.pausedAt ? 'Resume the timer' : 'Pause the timer');
     el.querySelector('.tb-n').textContent = p.name;
+  }
+  function elapsed(r) { return (r.pausedAt || Date.now()) - r.start - (r.pausedMs || 0); }
+  function pauseOrResume() {
+    var d = load(); if (!d || !d.running) return draw();
+    var r = d.running;
+    if (r.pausedAt) { r.pausedMs = (r.pausedMs || 0) + (Date.now() - r.pausedAt); delete r.pausedAt; } else r.pausedAt = Date.now();
+    save(d); draw();
   }
   function stop() {
     var d = load(); if (!d || !d.running) return draw();
-    var r = d.running, end = Date.now(), mins = Math.round((end - r.start) / 60000);
+    var r = d.running, end = Date.now(), mins = Math.round(elapsed(r) / 60000);
     d.running = null;
     if (mins >= 1) d.sessions.push({ id: end.toString(36) + Math.random().toString(36).slice(2, 7), pid: r.pid, start: r.start, end: end, mins: mins, note: r.note || '', submittedAt: null });
     save(d); draw();

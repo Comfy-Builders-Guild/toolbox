@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Links &amp; Guides</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="timer-badge.js" defer></script>
 <style>
@@ -14,7 +14,7 @@ main.wrap { padding-block: 24px 24px; display: grid; gap: 30px; }
 .jump { display: flex; flex-wrap: wrap; gap: 8px; }
 .jump a { text-decoration: none; font-weight: 700; font-size: 14px; color: var(--ink); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
 .jump a:hover, .mchips button:hover { border-color: var(--teal); }
-.jump a[aria-current="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.jump a[aria-current="true"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
 .mchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .mchips button { font-size: 13px; padding: 6px 12px; border-radius: 999px; }
 .mchips button[aria-pressed="true"] { background: color-mix(in srgb, var(--teal) 20%, var(--card)); border-color: var(--teal); }
@@ -35,7 +35,7 @@ a.vid img { width: 112px; aspect-ratio: 16/9; object-fit: cover; display: block;
 .sform .req { color: var(--violet); }
 .sform .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .sform .msg { font-size: 14px; font-weight: 600; margin: 0; }
-.sform .msg.bad { color: #c0504d; }
+.sform .msg.bad { color: var(--stop); }
 section > h2 { margin: 0 0 4px; }
 section > p.lead { margin: 0 0 14px; color: var(--soft); max-width: 62ch; font-size: 14px; }
 h3.group { margin: 18px 0 8px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
@@ -64,7 +64,7 @@ a.lk em { font-style: normal; font-size: 12px; color: var(--violet); font-weight
     <a href="index.html">Home</a>
     <a href="projects.html">Projects</a>
     <a href="quests.html">Quests &amp; Activities</a>
-    <a href="signs.html">Signs</a>
+    <a href="signs.html">Sign Studio</a>
     <a href="blueprints.html">Odin's Blueprints</a>
     <a href="links.html" aria-current="page">Links &amp; Guides</a>
   </div></nav>
@@ -208,7 +208,7 @@ a.lk em { font-style: normal; font-size: 12px; color: var(--violet); font-weight
 
   <section class="panel" hidden id="signs" aria-labelledby="signs-h">
     <h2 id="signs-h">Sign helpers</h2>
-    <p class="lead">For when you want to go past the <a href="signs.html">Signs</a> page.</p>
+    <p class="lead">For when you want to go past the <a href="signs.html">Sign Studio</a> page.</p>
     <div class="grid">
       <a class="lk" href="https://enjerutantei.github.io/ComfySignBuilder/" target="_blank" rel="noopener"><b>Comfy Sign Builder <span>Site ↗</span></b><small>Turn pictures into sign art. Made by Kyris.</small></a>
       <a class="lk" href="https://colordesigner.io/gradient-generator" target="_blank" rel="noopener"><b>Gradient Generator <span>Site ↗</span></b><small>Pick two colors and get every step in between.</small></a>

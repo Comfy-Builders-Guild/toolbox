@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Odin's Blueprints · Builders Toolbox</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="timer-badge.js" defer></script>
 <style>
@@ -15,7 +15,7 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 @media (max-width: 860px) { main.wrap { grid-template-columns: minmax(0, 1fr); } }
 .sizes { display: flex; flex-wrap: wrap; gap: 8px; }
 .sizes button { border-radius: 999px; }
-.sizes button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.sizes button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
 .roll { width: 100%; font-size: 18px; padding: 14px; border-radius: 10px; letter-spacing: .04em; background: var(--band); border-color: var(--band); color: var(--band-ink); }
 .roll:hover { border-color: var(--teal); }
 .parts { display: grid; gap: 10px; }
@@ -32,6 +32,7 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 .brief .story { font-size: 16px; line-height: 1.65; margin: 0 0 16px; max-width: 62ch; }
 .brief h3 { margin: 16px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
 .brief ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.twist { margin: -6px 0 16px; padding: 8px 12px; border-left: 3px solid var(--teal); background: var(--code); border-radius: 0 7px 7px 0; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .fade { animation: fadein .35s ease; }
 @keyframes fadein { from { opacity: .2; transform: translateY(3px); } to { opacity: 1; transform: none; } }
@@ -51,7 +52,7 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
     <a href="index.html">Home</a>
     <a href="projects.html">Projects</a>
     <a href="quests.html">Quests &amp; Activities</a>
-    <a href="signs.html">Signs</a>
+    <a href="signs.html">Sign Studio</a>
     <a href="blueprints.html" aria-current="page">Odin's Blueprints</a>
     <a href="links.html">Links &amp; Guides</a>
   </div></nav>
@@ -85,83 +86,111 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
     </section>
   </div>
 </main>
-<footer class="wrap site">More than 100 parts mix together into millions of blueprints, so you'll rarely see the same one twice. We count page visits, nothing personal.</footer>
+<footer class="wrap site">Over 60 hand-written ideas, mixed with biomes, styles and twists. A roll skips the last 20 ideas you saw. We count page visits, nothing personal.</footer>
 <div id="toast" class="toast" hidden role="status"></div>
 
 <script>
 (function () {
   // ================= EDIT THIS PART =================
-  // Biomes: [name, where it sits in the story]
+  // IDEAS: each one is a whole build idea, written by hand so no two rolls feel alike.
+  //   t = title, k = what kind of build, s = the story, d = details that fit this idea,
+  //   b = biomes it fits best (leave it out and it can land anywhere)
+  var IDEAS = [
+    { t: 'Abandoned dvergr outpost', k: 'Ruin', b: ['Mistlands'], s: 'The dvergr packed up and left in a hurry. Half their things are still here, and something has moved into the lower floor.', d: ['Lanterns still hanging, a few knocked down', 'Crates left half packed', 'A blocked-off lower floor', 'Signs of whatever moved in'] },
+    { t: 'Abandoned farm', k: 'Ruin', b: ['Meadows', 'Plains'], s: 'The farmer left in the middle of harvest. Half the field is picked, the cart is still loaded and the front door is hanging open.', d: ['A half-picked field', 'A loaded cart that never left', 'A table still set for dinner', 'A scarecrow that has seen better days'] },
+    { t: 'After the feast', k: 'Interior', s: 'It is the morning after the biggest feast of the year. Tables are flipped, mugs are everywhere and someone is asleep on the roof.', d: ['Knocked-over benches and mugs', 'Food left on the tables', 'Someone asleep in a strange spot', 'A fire burned down to coals'] },
+    { t: 'Ancient gate', k: 'Landmark', s: 'A huge gate stands alone in a field with no walls on either side. Nobody knows what it was guarding, but everyone walks through it anyway.', d: ['Carvings or banners on the gate', 'A worn path leading up to it', 'Rubble where walls might have been', 'Offerings left at its base'] },
+    { t: 'Army camp left behind', k: 'Outdoor', b: ['Black Forest', 'Plains', 'Meadows'], s: 'An army camped here before a big battle. Most of them never came back for their things.', d: ['Rows of tents', 'A command table with a map', 'Weapon racks', 'A cold cook fire with the pot still on it'] },
+    { t: 'Bandit hideout', k: 'Hideout', b: ['Black Forest', 'Mountains', 'Swamp'], s: 'A bandit crew hides out somewhere hard to find. Stolen goods are piled up and someone is always on lookout.', d: ['A lookout spot', 'A pile of stolen loot', 'A hidden entrance', 'An escape route out the back'] },
+    { t: 'Bard\'s stage', k: 'Outdoor', s: 'A bard got tired of performing in the corner of the tavern, so the village built a proper stage. Now there\'s a show every week whether you want one or not.', d: ['Seating for the crowd', 'A backstage area', 'Lighting aimed at the stage', 'A spot for instruments'] },
+    { t: 'Bee sanctuary', k: 'Home', b: ['Meadows'], s: 'Someone has far too many beehives and keeps building around them. There\'s a house in there somewhere.', d: ['Beehives in odd places', 'Flower beds everywhere', 'Honey storage', 'A house squeezed in between the hives'] },
+    { t: 'Boarding house', k: 'Home', s: 'Too many Vikings, not enough beds. There are bunks on every wall, one small kitchen and a chore list nobody follows.', d: ['Bunks stacked up', 'A crowded shared table', 'A chore list sign', 'Everyone\'s gear piled by the door'] },
+    { t: 'Bone homestead', k: 'Home', b: ['Mistlands', 'Plains'], s: 'A homestead built among the bones of something huge. The ribs are the fence and the skull is the shed.', d: ['Giant bones used as part of the build', 'A small garden between the ribs', 'A cozy house that looks tiny next to the bones', 'A path through the skeleton'] },
+    { t: 'Burial mound', k: 'Landmark', b: ['Meadows', 'Black Forest'], s: 'A chieftain was buried here with their ship. The mound is quiet and the door is sealed, but the inside should still be worth seeing.', d: ['A ship inside or partly showing', 'Grave goods and treasure', 'Standing stones outside', 'A sealed doorway'] },
+    { t: 'Caravan stop', k: 'Outdoor', b: ['Plains', 'Meadows', 'Black Forest'], s: 'Traders stop here for the night on the long road between villages. It\'s half camp and half market, and it\'s packed up and moved every few weeks.', d: ['Carts parked in a circle', 'Goods laid out for sale', 'A shared fire', 'Somewhere to tie up the animals'] },
+    { t: 'Copper mine', k: 'Workplace', b: ['Black Forest'], s: 'The entrance to a copper mine dug into the hillside. The miners work long days and live right outside.', d: ['Support beams at the entrance', 'Carts and tracks', 'A miners\' shack', 'Piles of ore waiting to be smelted'] },
+    { t: 'Crossroads inn', k: 'Building', s: 'An inn where four roads meet. Every traveler stops here, and the innkeeper knows everyone\'s business.', d: ['A signpost for all four roads', 'Rooms upstairs', 'A busy common room', 'A stable for visitors'] },
+    { t: 'Draugr-proof house', k: 'Home', b: ['Swamp'], s: 'Someone living in the Swamp got tired of draugr knocking at night. Now it\'s all raised walkways, spikes and locked doors.', d: ['Raised walkways', 'Stakes or spikes around the edge', 'Heavy doors', 'A cozy inside that feels safe'] },
+    { t: 'Dye works', k: 'Workplace', s: 'A riverside workshop full of vats of dye. The water downstream runs a different color every day.', d: ['Vats or cauldrons', 'Cloth hanging up to dry', 'A spot right on the water', 'Splashes of color everywhere'] },
+    { t: 'Ferry crossing', k: 'Workplace', s: 'A ferry dock on each side of the water and a small hut where the ferryman lives. He charges extra after dark.', d: ['Two docks, one on each side', 'The ferryman\'s hut', 'A sign with the prices', 'A boat tied up and ready'] },
+    { t: 'Fighting pit', k: 'Outdoor', s: 'A small fighting pit where Vikings settle arguments and bets. The crowd is louder than the fighters.', d: ['Stands for the crowd', 'A gate where fighters come in', 'A spot to collect bets', 'Weapons on display'] },
+    { t: 'Fishing village on stilts', k: 'Village', b: ['Ocean', 'Swamp'], s: 'A handful of fishing huts on stilts over the water, connected by docks. Everyone here smells like fish and nobody minds.', d: ['Huts on stilts', 'Docks connecting everything', 'Fish drying racks', 'Boats tied up below'] },
+    { t: 'Floating market', k: 'Village', b: ['Ocean', 'Swamp'], s: 'A market built on rafts and docks tied together. Stalls bob up and down and nobody agrees on whose dock is whose.', d: ['Stalls on rafts', 'Bridges between them', 'Boats docking to shop', 'Signs for each stall'] },
+    { t: 'Galdr tower', k: 'Landmark', b: ['Mistlands', 'Mountains'], s: 'A mage built a tower to study the Mistlands, and something went wrong on the top floor. Nobody goes up there anymore.', d: ['A study full of notes', 'A damaged top floor', 'Strange lights or glow', 'A locked staircase'] },
+    { t: 'Greenhouse on the mountain', k: 'Workplace', b: ['Mountains'], s: 'Someone is trying to grow Meadows crops on a mountain. It\'s built from crystal walls and pure stubbornness.', d: ['Crystal walls', 'Rows of planters', 'A fire to keep it warm', 'A few dead plants from early tries'] },
+    { t: 'Harbor with a crane', k: 'Workplace', b: ['Ocean', 'Meadows'], s: 'A busy harbor where ships unload all day. A big crane swings cargo off the decks while the harbor master yells at everyone.', d: ['A crane or hoist', 'Stacks of crates', 'A harbor master\'s office', 'Ships tied at the dock'] },
+    { t: 'Harvest festival square', k: 'Village', b: ['Meadows', 'Plains'], s: 'The village square is set up for the harvest festival. Long tables, a big bonfire and decorations on anything that stands still.', d: ['Long feasting tables', 'A big bonfire', 'Banners and garlands', 'Piles of harvested food'] },
+    { t: 'Haunted longhouse', k: 'Building', b: ['Black Forest', 'Swamp'], s: 'Everyone in the village swears this longhouse is haunted. The door won\'t stay shut and the candles light themselves.', d: ['Candles in odd places', 'A door that\'s been nailed shut', 'Furniture that looks moved', 'Something left on the table for the ghost'] },
+    { t: 'Healer\'s house with a waiting room', k: 'Building', s: 'The healer is good, so the line is always long. Half the build is the waiting room.', d: ['Benches for people waiting', 'A treatment bed', 'Herbs drying from the ceiling', 'Shelves of jars and potions'] },
+    { t: 'Hermit\'s tiny island', k: 'Home', b: ['Ocean'], s: 'A hermit claimed the smallest island they could find. Everything they own has to fit, and they\'ve gotten creative.', d: ['Storage tucked into every corner', 'A small dock', 'A garden in a tiny space', 'A lookout over the water'] },
+    { t: 'Hot spring bathhouse', k: 'Building', b: ['Mountains'], s: 'There\'s a warm spring up in the mountains and someone built a bathhouse around it. People climb a long way for a good soak.', d: ['A big bath or pool area', 'Steam or mist', 'Changing rooms', 'A place to warm up by the fire'] },
+    { t: 'Hunter\'s tree stand', k: 'Small build', b: ['Black Forest', 'Meadows'], s: 'A hunter built a hidden stand up in the trees to wait for deer. It\'s small, quiet and very well stocked with snacks.', d: ['A platform up in a tree', 'A ladder or rope up', 'Bows and arrows on hand', 'Camouflage so it blends in'] },
+    { t: 'Ice palace', k: 'Landmark', b: ['Deep North', 'Mountains'], s: 'A jarl wanted a palace up in the cold, so he got one. It\'s freezing inside and he refuses to admit it.', d: ['A grand throne room', 'Lots of fires that don\'t help much', 'Frost and snow inside', 'A big entrance to show off'] },
+    { t: 'Kitchen garden cottage', k: 'Small build', b: ['Meadows'], s: 'A small cottage where the garden is bigger than the house. Dinner comes from out back.', d: ['Rows of crops', 'A cooking station near the garden', 'A small cozy cottage', 'A fence to keep the boar out'] },
+    { t: 'Library in a hollow tree', k: 'Building', b: ['Black Forest', 'Meadows'], s: 'A scholar moved into a giant hollow tree and filled it with books. The shelves follow the shape of the trunk all the way up.', d: ['Shelves that curve with the walls', 'A reading nook', 'Stairs winding up inside', 'Good lighting for reading'] },
+    { t: 'Lighthouse keeper\'s home', k: 'Building', b: ['Ocean', 'Meadows'], s: 'The lighthouse keeper lives right under the light. The stairs are steep and the view is worth it.', d: ['A tall tower with a light at the top', 'Living space at the bottom', 'A long winding stair', 'Rocks and waves around the base'] },
+    { t: 'Lox ranch', k: 'Workplace', b: ['Plains'], s: 'A ranch out on the Plains where lox are raised and tamed. The fences are very tall and very strong.', d: ['Big tall fences', 'A feeding area', 'A barn big enough for a lox', 'A small house for the rancher'] },
+    { t: 'Map room', k: 'Interior', s: 'A cartographer\'s map room with every wall covered in maps. Some of them are even right.', d: ['A big map table', 'Maps on every wall', 'Shelves of rolled maps', 'A window for checking landmarks'] },
+    { t: 'Mead hall of the wolf clan', k: 'Building', b: ['Mountains'], s: 'A clan that tamed the mountain wolves built their hall up high. The wolves sleep by the fire and nobody argues with them.', d: ['A long hall with a central fire', 'Wolf beds or sleeping spots', 'Trophies on the walls', 'A carved entrance'] },
+    { t: 'Mist research camp', k: 'Outdoor', b: ['Mistlands'], s: 'A camp at the edge of the mist for Vikings trying to figure it out. There are notes pinned to everything and a lantern on every post.', d: ['Lanterns everywhere', 'A desk covered in notes', 'Tents or small shelters', 'Samples in jars or crates'] },
+    { t: 'Night market', k: 'Village', s: 'A market that only opens after dark. Lanterns hang over every stall and the traders are a little odd.', d: ['Stalls with lanterns', 'Hanging lights overhead', 'A cozy place to eat', 'Goods you wouldn\'t find in daylight'] },
+    { t: 'Overgrown aqueduct', k: 'Ruin', s: 'A stone aqueduct used to carry water across the valley. It\'s dry and covered in vines now, and someone built a house on top of it.', d: ['Stone arches', 'Vines and overgrowth', 'A house up on top', 'A way to climb up'] },
+    { t: 'Portal hall', k: 'Building', s: 'A building whose only job is to hold portals. It has to look good and make it obvious where each one goes.', d: ['A clear sign for every portal', 'Room to walk between them', 'Good lighting', 'A place to drop off gear before traveling'] },
+    { t: 'Rebuilding after the raid', k: 'Village', b: ['Plains', 'Meadows', 'Black Forest'], s: 'Raiders burned half the village last week. Build what survived and what\'s being rebuilt.', d: ['Burned or broken parts', 'Fresh new wood next to the old', 'Scaffolding', 'Villagers\' things piled up outside'] },
+    { t: 'Ravens\' roost', k: 'Landmark', s: 'A tall perch built for Hugin and Munin, with a small shrine below for anyone who wants to leave them a message.', d: ['A tall perch or tower', 'A small shrine', 'Offerings left behind', 'Feathers or raven decor'] },
+    { t: 'Sea stack lookout', k: 'Small build', b: ['Ocean'], s: 'A lookout built on top of a tall rock out in the sea. You need a boat and a long ladder to get up there.', d: ['A long ladder or stairs up', 'A small shelter on top', 'A spot to tie up a boat', 'A signal fire'] },
+    { t: 'Seer\'s hut', k: 'Home', b: ['Swamp'], s: 'A seer lives deep in the Swamp and people travel a long way to hear what she says. Bones, candles, smoke and one very nice chair for visitors.', d: ['A fancy chair for visitors', 'Candles and smoke', 'Bones and charms hanging up', 'A path through the swamp to the door'] },
+    { t: 'Shipwreck tavern', k: 'Building', b: ['Ocean', 'Meadows'], s: 'A longship ran aground years ago, and someone turned the wreck into a tavern instead of hauling it off. The bar is where the mast used to be.', d: ['The hull as part of the walls', 'The mast or what\'s left of it', 'Patched-up repairs', 'A dock that doesn\'t quite reach'] },
+    { t: 'Shipyard', k: 'Workplace', b: ['Ocean', 'Meadows'], s: 'A longship is halfway built in the shipyard. There\'s scaffolding everywhere and the shipwright is very stressed.', d: ['A half-built ship', 'Scaffolding around it', 'Piles of wood', 'The shipwright\'s workshop'] },
+    { t: 'Smithy row', k: 'Workplace', b: ['Ashlands'], s: 'The forges run hotter near the lava, so a row of smiths set up as close to it as they dared.', d: ['Several forges side by side', 'Lava or heat nearby', 'Racks of finished weapons', 'A place to cool off'] },
+    { t: 'Smokehouse', k: 'Workplace', s: 'Every fish and sausage in the village gets smoked here. You can smell it from the next island.', d: ['Hanging meat and fish', 'Smoke coming out', 'Wood piled up for the fires', 'A counter to sell from'] },
+    { t: 'Smuggler\'s cove', k: 'Hideout', b: ['Ocean'], s: 'A hidden cove where smugglers bring in goods at night. From the water it just looks like rocks.', d: ['A hidden dock', 'Crates of goods', 'A lookout', 'A secret way in'] },
+    { t: 'Standing stones', k: 'Landmark', s: 'A ring of standing stones that\'s been here longer than anyone remembers. People have started leaving offerings.', d: ['A ring of tall stones', 'Offerings and candles', 'A worn path around it', 'Something carved in the center'] },
+    { t: 'Supply post below the pass', k: 'Building', b: ['Mountains', 'Black Forest'], s: 'A supply post at the bottom of a mountain trail. Everyone heading up stops for a warm meal, and everyone coming back down has a story.', d: ['Gear for sale', 'A big warm hearth', 'A board of trail warnings', 'Somewhere to leave a cart'] },
+    { t: 'Tar pit works', k: 'Workplace', b: ['Plains'], s: 'A workshop next to a tar pit, with buckets, barrels and a long walkway so nobody falls in. Somebody has fallen in.', d: ['A walkway over the tar', 'Barrels of tar', 'A drying rack', 'Something stuck in the tar'] },
+    { t: 'The Thing', k: 'Landmark', s: 'The Thing is where the village settles its arguments. There\'s a ring of benches, a speaker\'s stone and a lot of shouting.', d: ['A ring of seats', 'A raised spot for the speaker', 'Banners for each family', 'A place to cool off after'] },
+    { t: 'Toll bridge', k: 'Bridge', b: ['Black Forest', 'Meadows'], s: 'A troll decided this bridge is his now and charges a toll. Build the bridge, his booth and wherever he keeps everything he\'s collected.', d: ['A sturdy bridge', 'A toll booth', 'A sign with the prices', 'A pile of collected tolls'] },
+    { t: 'Treetop village', k: 'Village', b: ['Black Forest', 'Mistlands'], s: 'A few small houses up in the trees connected by rope bridges, because the ground belongs to the trolls.', d: ['Platforms in the trees', 'Bridges between them', 'A way up from the ground', 'Small homes on each platform'] },
+    { t: 'Tumbled watchtower', k: 'Ruin', s: 'A watchtower fell over in a storm and landed on its side. The guard didn\'t want to rebuild, so he just moved in sideways.', d: ['A tower lying on its side', 'Doors and windows in odd places', 'Furniture set up for the new floor', 'Rubble around the base'] },
+    { t: 'Viking funeral ship', k: 'Landmark', b: ['Ocean', 'Meadows'], s: 'A great warrior is being sent off on a ship tonight. The ship is loaded and the whole village has come to the shore.', d: ['A ship loaded with goods', 'Torches along the shore', 'A place for the village to gather', 'Shields along the sides of the ship'] },
+    { t: 'Waystation on the road', k: 'Small build', s: 'A tiny rest stop on a long road. A bench, a fire and a roof to wait out the rain. A raven always seems to be watching.', d: ['A bench or seat', 'A small fire', 'A roof for shelter', 'A raven somewhere'] },
+    { t: 'Wedding venue', k: 'Outdoor', s: 'Two Vikings are getting married, and the whole village pitched in to build the place for it.', d: ['An arch or altar', 'Seating for guests', 'Flowers and decorations', 'Tables for the feast after'] },
+    { t: 'Windmill', k: 'Workplace', b: ['Plains', 'Meadows'], s: 'A windmill grinding barley for the whole village. The miller sleeps upstairs and swears he doesn\'t hear it anymore.', d: ['The windmill', 'Bags of flour', 'A cart for deliveries', 'The miller\'s room'] },
+    { t: 'Woodcutters\' camp', k: 'Outdoor', b: ['Black Forest'], s: 'A camp deep in the forest where woodcutters spend the season. Logs are stacked everywhere and nobody has changed clothes in weeks.', d: ['Stacked logs', 'Tents or small cabins', 'A saw or chopping area', 'A cook fire'] },
+    { t: 'Ashlands landing', k: 'Fort', b: ['Ashlands'], s: 'A fortified landing where ships unload before heading into the Ashlands. Walls, ballistas and a healer on standby.', d: ['Strong walls', 'Ballistas or defenses', 'A dock for ships', 'A healer\'s tent'] },
+    { t: 'Frozen lake fishing shacks', k: 'Village', b: ['Deep North', 'Mountains'], s: 'A few tiny shacks out on the ice where people fish all winter. Each one is decorated by its owner, and they compete about it.', d: ['Several tiny shacks', 'Each one decorated differently', 'Fishing spots', 'A fire to warm up by'] }
+  ];
   var BIOMES = [
     ['Ashlands', 'on the scorched edge of the Ashlands'], ['Black Forest', 'deep in the Black Forest'],
-    ['Deep North', 'out in the frozen Deep North'], ['Meadows', 'in the quiet Meadows'],
-    ['Mistlands', 'in the fog of the Mistlands'], ['Mountains', 'high in the Mountains'],
-    ['Ocean', 'on a rocky spot out in the Ocean'], ['Plains', 'out on the open Plains'], ['Swamp', 'in the murky Swamp']
+    ['Deep North', 'out in the frozen Deep North'], ['Meadows', 'in the Meadows'],
+    ['Mistlands', 'in the Mistlands'], ['Mountains', 'up in the Mountains'],
+    ['Ocean', 'out on the Ocean'], ['Plains', 'out on the Plains'], ['Swamp', 'in the Swamp']
   ];
-  // Buildings: [name, with "a/an" for the story]
-  var BUILDINGS = [
-    ['Apothecary', 'an apothecary'], ['Archery range', 'an archery range'], ['Bakery', 'a bakery'], ['Bathhouse', 'a bathhouse'],
-    ['Bell tower', 'a bell tower'], ['Boathouse', 'a boathouse'], ['Brewery', 'a brewery'], ['Carpenter\'s workshop', 'a carpenter\'s workshop'],
-    ['Cartographer\'s study', 'a cartographer\'s study'], ['Fishing shack', 'a fishing shack'], ['Forge', 'a forge'], ['Gatehouse', 'a gatehouse'],
-    ['Granary', 'a granary'], ['Guard post', 'a guard post'], ['Healer\'s hut', 'a healer\'s hut'], ['Hunting lodge', 'a hunting lodge'],
-    ['Inn', 'an inn'], ['Library', 'a library'], ['Lighthouse', 'a lighthouse'], ['Market row', 'a row of market stalls'],
-    ['Mead hall', 'a mead hall'], ['Mill', 'a mill'], ['Observatory', 'an observatory'], ['Pottery workshop', 'a pottery workshop'],
-    ['Shipwright\'s yard', 'a shipwright\'s yard'], ['Shrine to Odin', 'a shrine to Odin'], ['Stable', 'a stable'], ['Tailor\'s shop', 'a tailor\'s shop'],
-    ['Tavern', 'a tavern'], ['Trading post', 'a trading post'], ['Treehouse', 'a treehouse'], ['Watchtower', 'a watchtower'], ['Weaver\'s cottage', 'a weaver\'s cottage']
-  ];
-  // Who lives there: [name, the rest of the sentence]
-  var WHO = [
-    ['A bard', 'who needs a stage, an audience and a lot of mead'],
-    ['A beekeeper', 'who talks to the bees more than to the neighbors'],
-    ['A brewer', 'who is still chasing the perfect mead'],
-    ['A clumsy apprentice builder', 'who is learning everything the hard way'],
-    ['A collector of trophies', 'who has a story for every single one on the wall'],
-    ['A cook', 'who feeds half the village and expects compliments'],
-    ['A dvergr trader', 'who wandered far from home and decided to stay a while'],
-    ['A family of farmers', 'who just made it through their first hard winter'],
-    ['A grumpy blacksmith', 'who hates visitors but loves showing off their work'],
-    ['A healer', 'who patches up every Viking who limps through the door'],
-    ['A hermit mapmaker', 'who trusts maps more than people'],
-    ['A jarl with deep pockets', 'who wants everyone to know just how deep'],
-    ['A night watch captain', 'who never quite sleeps'],
-    ['A pair of feuding siblings', 'who share one roof and agree on nothing'],
-    ['A ranger', 'who spends more nights in the woods than in a bed'],
-    ['A retired berserker', 'who traded the axe for a garden and wants somewhere quiet to grow old'],
-    ['A sailor home from a long voyage', 'who brought back far too many souvenirs'],
-    ['A scholar of runestones', 'who copies down every rune they can find'],
-    ['A stargazer', 'who stays up every clear night'],
-    ['A tailor', 'who dyes everything in bright colors'],
-    ['A traveling merchant', 'who is tired of the road and wants to settle for a season'],
-    ['A wolf tamer', 'whose pack sleeps by the fire'],
-    ['An old fisherman', 'who swears the best catch is always just past the next wave'],
-    ['Two best friends', 'who split everything right down the middle'],
-    ['A young shipwright', 'who dreams bigger than their skills (for now)']
-  ];
-  var STYLES = ['Classic Viking', 'Cozy cottage', 'Dvergr inspired', 'Elegant and grand', 'Fortified', 'Overgrown and abandoned',
-    'Rustic and patched together', 'Stone and marble', 'Storybook', 'Weathered and old'];
+  var STYLES = ['Classic Viking', 'Cozy cottage', 'Dvergr inspired', 'Elegant and grand', 'Fortified', 'Overgrown',
+    'Rustic and patched together', 'Stone and marble', 'Storybook', 'Weathered and old', 'Dark and gloomy', 'Bright and colorful', 'Tall and skinny', 'Low and wide'];
+  // Twists: an extra challenge. "No twist" keeps it simple.
+  var NO_TWIST = 'No twist';
   var TWISTS = [
-    'built into the side of a cliff', 'half sunk into a hillside', 'raised up on stilts', 'on a tiny island of its own', 'wrapped around a huge tree',
-    'built across a stream', 'on top of an old ruin', 'mostly underground', 'added onto again and again over the years',
-    'with a hidden room nobody is supposed to find', 'with a garden on the roof', 'that you can only reach by a bridge',
-    'squeezed between two big rocks', 'built in a circle with no straight walls', 'lit only by candles and firelight',
-    'with one wall left wide open to the view', 'with a lookout higher than anything nearby', 'still being repaired after a troll attack',
-    'decorated for a festival', 'right at the water\'s edge'
+    'Build it into the side of a cliff.', 'Half sink it into a hillside.', 'Raise it up on stilts.', 'Put it on a tiny island of its own.', 'Wrap it around a huge tree.',
+    'Build it across a stream.', 'Build it on top of an old ruin.', 'Put most of it underground.', 'Make it look like it was added onto again and again over the years.',
+    'Hide a secret room in it.', 'Put a garden on the roof.', 'Make a bridge the only way in.', 'Squeeze it between two big rocks.', 'No straight walls. Build it in a circle.',
+    'Light it only with candles and fire.', 'Leave one whole wall open to the view.', 'Give it a lookout higher than anything nearby.', 'Show it still being repaired after a troll attack.',
+    'Decorate it for a festival.', 'Build it right at the water\'s edge.', 'Use only one kind of wood.', 'Use no stone at all.', 'Make it fit inside a 10 by 10 area.',
+    'Make it look like it\'s about to fall over (but it isn\'t).', 'Show it in the middle of a move, half packed.', 'Build it for someone very tall, or very short.', 'Let nature win. Plants everywhere.',
+    'Make the entrance the best part.', 'Use the color of the biome everywhere you can.', 'Build it at night and light it to be seen from far away.'
   ];
+  // General details, mixed in after the ones that fit the idea
   var MUST = [
-    'A fire with somewhere for the smoke to go', 'At least one bed', 'A place to sit down and eat', 'A work area that fits the building',
-    'Storage that looks used (barrels, crates, shelves)', 'Lighting that looks good after dark', 'A path leading up to the door',
-    'A garden or planters', 'Something hanging from the ceiling', 'A banner or flag', 'Something on display on an item stand',
-    'A window with a view worth looking at', 'At least two floors', 'A balcony or porch', 'A fence or wall around part of it',
-    'A spot to park a boat or cart', 'A sign of the owner\'s favorite hobby', 'Something broken or unfinished', 'A secret or hidden detail',
-    'A rug or two', 'A roof with more than one level', 'A floor plan that isn\'t a plain rectangle', 'At least three different building materials',
-    'A trophy on the wall', 'A cooking station or cauldron', 'A place for visitors to wait'
+    'A fire with somewhere for the smoke to go', 'A place to sit down and eat', 'Storage that looks used (barrels, crates, shelves)', 'Lighting that looks good after dark',
+    'A path leading up to the door', 'Something hanging from the ceiling', 'A banner or flag', 'Something on display on an item stand', 'A window with a view worth looking at',
+    'A balcony or porch', 'A sign of the owner\'s favorite hobby', 'Something broken or unfinished', 'A secret or hidden detail', 'A rug or two', 'A roof with more than one level',
+    'A floor plan that isn\'t a plain rectangle', 'At least three different building materials', 'A trophy on the wall', 'A place for visitors to wait', 'A sign out front'
   ];
   var SIZES = {
     quick: { label: 'Quick build', time: '1 to 2 hours', musts: 2 },
     weekend: { label: 'Weekend project', time: '3 to 5 hours', musts: 3 },
-    showcase: { label: 'Showcase', time: '5 hours or more (big enough to count as a Showcase Build)', musts: 4 }
+    showcase: { label: 'Showcase', time: '5 hours or more (big enough to count as a Showcase Build)', musts: 5 }
   };
-  var VERBS = ['They\'ve set up', 'They\'re putting up', 'They\'ve claimed', 'They\'ve started on'];
   var KEY = 'buildersBuildTimer.v1';   // the Projects page's saved data (for "Start a project with this")
   // ==================================================
 
@@ -169,45 +198,49 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
   var az = function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); };
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
-  function pickN(list, n) { var a = list.slice(), out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; }
+  function shuffle(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var tt; function toast(m) { var el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(tt); tt = setTimeout(function () { el.hidden = true; }, 2600); }
-  function copy(text, done) {
-    var fb = function () { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); toast(ok ? done : 'Select the text and copy it by hand.'); };
-    try { navigator.clipboard.writeText(text).then(function () { toast(done); }, fb); } catch (e) { fb(); }
-  }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('buildersToolbox.blueprints') || '{}')[k]; var o = JSON.parse(localStorage.getItem('buildersToolbox.blueprints') || '{}'); o[k] = v; localStorage.setItem('buildersToolbox.blueprints', JSON.stringify(o)); } catch (e) {} return undefined; }
 
-  // The parts (each can be picked by hand, locked, or rolled)
+  function idea(t) { return IDEAS.find(function (x) { return x.t === t; }) || IDEAS[0]; }
   var PARTS = [
+    { k: 'idea', label: 'Idea', list: IDEAS.map(function (x) { return x.t; }) },
     { k: 'biome', label: 'Biome', list: BIOMES.map(function (b) { return b[0]; }) },
-    { k: 'building', label: 'Building', list: BUILDINGS.map(function (b) { return b[0]; }) },
-    { k: 'who', label: 'Who lives there', list: WHO.map(function (w) { return w[0]; }) },
     { k: 'style', label: 'Style', list: STYLES },
-    { k: 'twist', label: 'Twist', list: TWISTS }
+    { k: 'twist', label: 'Twist', list: TWISTS.concat([NO_TWIST]) }
   ];
   PARTS.forEach(function (p) { p.list = p.list.slice().sort(az); });   // dropdowns show A to Z
-  var B = store('bp') || {}, locks = store('locks') || {}, size = store('size') || 'weekend';
+  var B = store('bp2') || {}, locks = store('locks2') || {}, size = store('size') || 'weekend';
+  var recent = store('recent') || [];   // the last few ideas, so a roll doesn't land on one you just saw
 
+  function rollPart(k) {
+    if (k === 'idea') {
+      var fresh = IDEAS.filter(function (x) { return recent.indexOf(x.t) === -1 && (!locks.biome || !x.b || x.b.indexOf(B.biome) !== -1); });
+      B.idea = pick(fresh.length ? fresh : IDEAS).t;
+      recent.unshift(B.idea); recent = recent.slice(0, 20); store('recent', recent);
+    }
+    else if (k === 'biome') { var I = idea(B.idea); B.biome = I.b ? pick(I.b) : pick(BIOMES)[0]; }
+    else if (k === 'style') B.style = pick(STYLES);
+    else if (k === 'twist') B.twist = Math.random() < (size === 'quick' ? 0.45 : 0.2) ? NO_TWIST : pick(TWISTS);
+    else if (k === 'musts') { var I2 = idea(B.idea); B.musts = shuffle(I2.d).slice(0, 3).concat(shuffle(MUST)).slice(0, 6); }
+  }
   function roll(only) {
-    PARTS.forEach(function (p) { if ((only ? p.k === only : !locks[p.k]) || !B[p.k]) B[p.k] = pick(p.list); });
-    if (!only || only === 'musts' || !B.musts) { if (!locks.musts || !B.musts || only === 'musts') B.musts = pickN(MUST, 6); }
-    B.verb = only ? (B.verb || pick(VERBS)) : pick(VERBS);
-    store('bp', B); draw(true);
+    if (only) { rollPart(only); if (only === 'idea') { if (!locks.biome) rollPart('biome'); if (!locks.musts) rollPart('musts'); } }
+    else ['idea', 'biome', 'style', 'twist', 'musts'].forEach(function (k) { if (!locks[k] || !B[k]) rollPart(k); });
+    store('bp2', B); draw(true);
   }
-  function find(list, name) { return list.find(function (x) { return x[0] === name; }) || [name, name]; }
-  function title() { return B.biome + ' ' + B.building.toLowerCase(); }
-  function story() {
-    var w = find(WHO, B.who), bd = find(BUILDINGS, B.building), bi = find(BIOMES, B.biome);
-    return w[0] + ' ' + w[1] + '. ' + B.verb + ' ' + bd[1] + ' ' + bi[1] + ', ' + B.twist + '.';
-  }
+  function title() { return idea(B.idea).t; }
+  function where() { var b = BIOMES.find(function (x) { return x[0] === B.biome; }); return b ? b[1] : ''; }
+  function story() { return idea(B.idea).s + (where() ? ' Set it ' + where() + '.' : '') + (B.twist && B.twist !== NO_TWIST ? '\nTwist: ' + B.twist : ''); }
   function musts() { return (B.musts || []).slice(0, SIZES[size].musts); }
 
   function draw(anim) {
-    var S = SIZES[size];
+    var S = SIZES[size], I = idea(B.idea);
     $('brief').innerHTML = '<div' + (anim ? ' class="fade"' : '') + '>' +
-      '<p class="kicker">Odin\'s Blueprint</p><h2 class="bt">' + esc(title()) + '</h2>' +
-      '<p class="story">' + esc(story()) + '</p>' +
-      '<div class="meta"><span class="chip type">' + esc(B.style) + '</span><span class="chip">' + esc(S.label) + '</span><span class="chip">' + esc(S.time.split(' (')[0]) + '</span></div>' +
+      '<p class="kicker">Odin\'s Blueprint · ' + esc(I.k) + '</p><h2 class="bt">' + esc(I.t) + '</h2>' +
+      '<p class="story">' + esc(I.s) + (where() ? ' Set it ' + esc(where()) + '.' : '') + '</p>' +
+      (B.twist && B.twist !== NO_TWIST ? '<p class="twist"><b>Twist:</b> ' + esc(B.twist) + '</p>' : '') +
+      '<div class="meta"><span class="chip type">' + esc(B.style) + '</span><span class="chip">' + esc(B.biome) + '</span><span class="chip">' + esc(S.label) + '</span><span class="chip">' + esc(S.time.split(' (')[0]) + '</span></div>' +
       '<h3>Ideas for things you could add</h3><ul>' + musts().map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' +
       '<h3>Time</h3><p style="margin:0">' + esc(S.time) + '</p>' +
       '<p class="small muted" style="margin:16px 0 0">Treat this as a starting point. Change anything you like and make it your own.</p></div>';
@@ -225,23 +258,27 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 
   $('roll').addEventListener('click', function () { roll(); });
   $('sizes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; size = b.dataset.size; store('size', size); draw(true); });
-  $('parts').addEventListener('change', function (e) { var k = e.target.dataset.k; if (!k) return; B[k] = e.target.value; store('bp', B); draw(true); });
+  $('parts').addEventListener('change', function (e) {
+    var k = e.target.dataset.k; if (!k) return; B[k] = e.target.value;
+    if (k === 'idea' && !locks.musts) rollPart('musts');
+    store('bp2', B); draw(true);
+  });
   $('parts').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.lock) { locks[b.dataset.lock] = !locks[b.dataset.lock]; store('locks', locks); draw(); }
+    if (b.dataset.lock) { locks[b.dataset.lock] = !locks[b.dataset.lock]; store('locks2', locks); draw(); }
     if (b.dataset.one) roll(b.dataset.one);
   });
   $('toproj').addEventListener('click', function () {
     var d; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
     d = d && d.projects ? d : { projects: [], sessions: [], running: null };
     var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    d.projects.push({ id: id, name: title().charAt(0).toUpperCase() + title().slice(1), type: size === 'showcase' ? 'Showcase Build' : 'Other', fields: {}, created: Date.now(),
+    d.projects.push({ id: id, name: title(), type: size === 'showcase' ? 'Showcase Build' : 'Other', fields: {}, created: Date.now(),
       brief: { story: story(), style: B.style, musts: musts() } });
     try { localStorage.setItem(KEY, JSON.stringify(d)); localStorage.setItem(KEY + '.sel', id); } catch (e) { toast('Could not save. Is this a private window?'); return; }
     location.href = 'projects.html';
   });
 
-  if (!B.biome) roll(); else draw();
+  if (!B.idea || !IDEAS.some(function (x) { return x.t === B.idea; })) roll(); else draw();
 })();
 </script>
 </body>
