@@ -86,3 +86,8 @@ footer.site { padding-block: 8px 32px; font-size: 12px; color: var(--soft); }
 .pulse { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--stop); animation: tbpulse 1.4s infinite; flex: none; }
 @keyframes tbpulse { 50% { opacity: .25; } }
 @media (max-width: 480px) { .tbadge .tb-n { max-width: 9ch; } .tbadge { gap: 8px; } }
+
+/* Minimize / expand buttons on card headings */
+.card.folded > :not(h2) { display: none !important; }
+h2.foldable { display: flex; align-items: center; gap: 6px; }
+.foldbtn { margin-left: auto; padding: 2px 9px; font-size: 13px; line-height: 1.4; border-radius: 6px; font-family: var(--f-body); letter-spacing: 0; text-transform: none; }

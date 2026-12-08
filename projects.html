@@ -101,7 +101,7 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
     <a href="projects.html" aria-current="page">Projects</a>
     <a href="quests.html">Quests &amp; Activities</a>
     <a href="signs.html">Sign Studio</a>
-    <a href="blueprints.html">Odin's Blueprints</a>
+    <a href="blueprints.html">Inspiration Station</a>
     <a href="links.html">Links &amp; Guides</a>
   </div></nav>
   <div class="stripe"></div>
@@ -151,7 +151,7 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
     <section id="detail" aria-live="polite"></section>
   </div>
 </main>
-<footer class="wrap site">Saved on this device only. Durations match the bot's choices: quarter hours up to 5, whole hours 6 to 9, then 10+, 15+, 20+, 25+, 30+ and 60+. Piece costs and comfort come from kirilloid's Valheim database and the Pottery Barn and Plant Things mods. We count page visits, nothing personal.</footer>
+<footer class="wrap site">Saved on this device only. Durations match the bot's choices: quarter hours up to 5, whole hours 6 to 9, then 10+, 15+, 20+, 25+, 30+ and 60+. Piece costs and comfort come from kirilloid's Valheim database and the Pottery Barn and Plant Things mods.</footer>
 <div id="toast" class="toast" hidden role="status"></div>
 
 <script>
@@ -514,7 +514,24 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
       '<div style="margin-top:10px">' + [['Under a roof (shelter)', 2]].concat(rows).map(function (r) { return '<div class="crow"><span>' + esc(r[0]) + '</span><b>+' + r[1] + '</b></div>'; }).join('') + '</div>' +
       (best.fire ? '' : '<p class="note">Add a fire. You need one nearby to rest.</p>') +
       '<p class="small muted" style="margin:10px 0 0">Only the best piece in each group counts (one bed, one seat, one table and so on). Pieces need to be close together. Double check in game with Hygge.</p>';
+    addFolds();
   }
+  // Minimize / expand for Materials, Instances and Comfort (remembered on this device)
+  var FOLDK = 'buildersToolbox.projectFolds', FOLDS = {};
+  try { FOLDS = JSON.parse(localStorage.getItem(FOLDK) || '{}'); } catch (e) {}
+  function addFolds() {
+    document.querySelectorAll('#detail [data-fold]').forEach(function (card) {
+      var k = card.dataset.fold, h = card.querySelector(':scope > h2'); if (!h) return;
+      var btn = h.querySelector('.foldbtn');
+      if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ghost foldbtn'; btn.dataset.foldk = k; h.classList.add('foldable'); h.appendChild(btn); }
+      card.classList.toggle('folded', !!FOLDS[k]); btn.textContent = FOLDS[k] ? '+ Expand' : '− Minimize'; btn.setAttribute('aria-expanded', FOLDS[k] ? 'false' : 'true');
+    });
+  }
+  $('detail').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-foldk]'); if (!b) return;
+    FOLDS[b.dataset.foldk] = !FOLDS[b.dataset.foldk]; try { localStorage.setItem(FOLDK, JSON.stringify(FOLDS)); } catch (err) {}
+    addFolds();
+  });
   $('detail').addEventListener('input', function (e) {
     if (e.target.id === 'pc-q') drawResults();
   });
@@ -586,8 +603,8 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
       html += '<div class="card wide"><div class="head"><div style="min-width:0"><h2 class="pname">' + esc(p.name) + '</h2><div class="chips">' + chips + '</div></div>' +
         '<div class="btns"><button type="button" class="ghost" data-act="edit">Edit</button><button type="button" class="ghost danger" data-act="del">Delete</button></div></div>' +
         (confirmDel ? '<div class="confirm" style="margin-top:12px">Delete ' + esc(p.name) + ' and all its time? <button type="button" class="danger" data-act="del-yes">Delete</button><button type="button" data-act="del-no">Keep</button></div>' : '') + '</div>';
-      // blueprint brief (projects started from Odin's Blueprints)
-      if (p.brief) html += '<section class="card wide"><details><summary>' + esc(p.brief.title || 'Odin\'s Blueprint for this project') + '</summary><p style="margin:10px 0;white-space:pre-line">' + esc(p.brief.story) + '</p>' +
+      // build idea brief (projects started from Inspiration Station)
+      if (p.brief) html += '<section class="card wide"><details><summary>' + esc(p.brief.title || 'Build idea for this project') + '</summary><p style="margin:10px 0;white-space:pre-line">' + esc(p.brief.story) + '</p>' +
         (p.brief.style ? '<p class="small" style="margin:0 0 6px"><span class="chip type">' + esc(p.brief.style) + '</span></p>' : '') + '<ul style="margin:0;padding-left:20px">' +
         (p.brief.musts || []).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></details></section>';
       // timer
@@ -623,12 +640,12 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
         html += '<section class="card wide"><details data-k="sess"' + (wasOpen ? ' open' : '') + '><summary>Sessions (' + list.length + ')</summary><div class="sess">' + sess + '</div></details></section>';
       }
       // materials, instances, comfort
-      html += '<section class="card wide"><h2>Materials</h2>' +
+      html += '<section class="card wide" data-fold="mats"><h2>Materials</h2>' +
         '<div class="pick"><input id="pc-q" type="search" placeholder="Search pieces, like stone floor" aria-label="Search pieces" autocomplete="off">' +
         '<select id="pc-cat" aria-label="Category"><option value="">All types</option>' + CATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>' +
         '<select id="pc-src" aria-label="Source"><option value="">Vanilla and mods</option><option>Plant Things</option><option>Pottery Barn</option><option>Pottery Barn Creative</option><option>Vanilla</option></select></div>' +
         '<div id="pc-res" class="res"></div><div id="pc-list" style="margin-top:12px"></div><div id="pc-tot"></div></section>';
-      html += '<section class="card" id="ins"></section><section class="card" id="cmf"></section>';
+      html += '<section class="card" id="ins" data-fold="ins"></section><section class="card" id="cmf" data-fold="cmf"></section>';
       html += '</div>';
       $('detail').innerHTML = html;
       drawPieces(p);
