@@ -324,3 +324,51 @@ window.BP_IDEAS = [
     s: "A fisher has caught something from every biome and wants everyone to know it. The market is part shop, part trophy room, and part bragging contest.",
     d: ["A display of fish from different biomes", "Fishing rods on the wall", "A dock right outside", "Ice or cold storage", "A board with the biggest catches"] }
 ];
+
+// ---------- Player's own idea ----------
+// When a player types their own part, the page looks for these words.
+// w = words that count (the first one is the main word), p = how it reads in a sentence,
+// d = details added to the blueprint for it. Add more any time.
+window.BP_THEMES = [
+  { w: ["animal", "pen", "livestock", "boar", "pig"], p: "animal pens", d: ["Pens with sturdy gates", "A feeding trough", "Hay or straw stored nearby"] },
+  { w: ["bakery", "bread", "baker", "oven"], p: "a bakery", d: ["A stone oven with a chimney", "Bread cooling on racks", "Sacks of barley flour"] },
+  { w: ["bath", "bathhouse", "spring", "tub", "spa"], p: "a bathhouse", d: ["Hot tubs", "A changing area", "Somewhere warm to sit after"] },
+  { w: ["bee", "honey", "hive", "apiary"], p: "beehives", d: ["Beehives with room around them", "Honey stored in jars or barrels", "Flowers planted nearby"] },
+  { w: ["boat", "ship", "karve", "longship", "drakkar", "sail"], p: "a ship", d: ["A ship tied up or on a slip", "Spare oars and sails", "Rope coiled everywhere"] },
+  { w: ["book", "library", "scholar", "study", "scroll"], p: "a library", d: ["Tall shelves of books", "A reading nook with good light", "A desk covered in notes"] },
+  { w: ["brewery", "mead", "brew", "ale", "fermenter"], p: "a brewery", d: ["Fermenters under a roof", "Barrels stacked high", "A tasting bench"] },
+  { w: ["bridge", "crossing"], p: "a bridge", d: ["A bridge that's part of the build", "Railings or ropes", "Something interesting underneath"] },
+  { w: ["castle", "fort", "fortress", "keep", "wall", "palisade"], p: "a fortified keep", d: ["Thick defensive walls", "A gatehouse", "A tower with a view"] },
+  { w: ["cave", "underground", "cellar", "tunnel"], p: "an underground space", d: ["Stairs leading down", "Rooms dug into the earth", "Torches lighting the way"] },
+  { w: ["chicken", "hen", "egg", "coop"], p: "a hen coop", d: ["A warm coop", "A fenced yard", "Eggs collected in a basket"] },
+  { w: ["farm", "crop", "field", "garden", "harvest", "carrot", "turnip", "barley", "flax"], p: "a working farm", d: ["Planted rows of crops", "A tool shed", "A cart for the harvest"] },
+  { w: ["festival", "party", "feast", "celebration", "yule"], p: "a feast or festival", d: ["Long tables set for a feast", "Banners and decorations", "A big fire everyone gathers around"] },
+  { w: ["fish", "fishing", "fisher", "angler"], p: "a fishing spot", d: ["A dock or pier for fishing", "Fish drying on racks", "Rods and bait barrels"] },
+  { w: ["forge", "smith", "blacksmith", "smithy", "anvil", "smelter"], p: "a forge", d: ["A forge with its upgrades around it", "Weapons and armor on racks", "Ore and coal piled close"] },
+  { w: ["ghost", "haunted", "spooky", "creepy", "cursed"], p: "something haunted", d: ["Candles in strange places", "Cobwebs and dust", "A door that won't stay shut"] },
+  { w: ["grave", "tomb", "crypt", "burial", "cemetery", "graveyard"], p: "a burial ground", d: ["Grave markers or stones", "A crypt entrance", "Offerings left behind"] },
+  { w: ["guild", "hall", "meeting", "council"], p: "a meeting hall", d: ["A long table for meetings", "Banners for each member", "A raised seat for whoever's in charge"] },
+  { w: ["harbor", "dock", "pier", "port", "wharf"], p: "a harbor", d: ["Docks reaching into the water", "Crates being unloaded", "A harbor master's spot"] },
+  { w: ["inn", "hotel", "lodging", "rooms", "guest"], p: "rooms for travelers", d: ["Guest rooms upstairs", "A front desk or counter", "A common room with a fire"] },
+  { w: ["island"], p: "an island", d: ["Water all the way around", "A dock to get on and off", "Every bit of land used"] },
+  { w: ["kitchen", "cook", "cooking", "food", "chef", "cauldron"], p: "a big kitchen", d: ["A cauldron and cooking stations", "Food stored on shelves", "A table for eating"] },
+  { w: ["lighthouse", "beacon", "signal"], p: "a beacon or lighthouse", d: ["A tall tower with a fire at the top", "Stairs winding up", "A view out over the water"] },
+  { w: ["lox"], p: "a lox pen", d: ["A fence strong enough for lox", "A barn with a tall door", "Barley and cloudberries for feeding"] },
+  { w: ["magic", "mage", "wizard", "witch", "galdr", "eitr", "staff"], p: "a mage's workshop", d: ["A galdr table", "Glowing lights", "Shelves of strange ingredients"] },
+  { w: ["market", "stall", "bazaar", "vendor"], p: "a market", d: ["Market stalls", "Goods on display", "Signs for each seller"] },
+  { w: ["merchant", "trader", "shop", "store", "sell", "trade", "coin", "gold", "seller"], p: "a merchant's shop", d: ["A counter where deals get made", "Goods displayed where people walking by can see them", "A strongbox for the coins", "A sign with prices"] },
+  { w: ["mine", "mining", "miner", "ore", "copper", "tin", "silver", "iron"], p: "a mine", d: ["A mine entrance with support beams", "Carts of ore", "A shack for the miners"] },
+  { w: ["portal", "teleport"], p: "a portal room", d: ["Portals with clear signs", "Room to walk between them", "A spot to drop off metals"] },
+  { w: ["prison", "jail", "cell", "dungeon"], p: "a jail", d: ["Cells with bars", "A guard's post", "Keys hanging out of reach"] },
+  { w: ["ruin", "ruins", "abandoned", "broken", "old"], p: "old ruins", d: ["Crumbling walls left standing", "Overgrowth on the stone", "Something new built inside the old"] },
+  { w: ["shrine", "temple", "altar", "odin", "offering", "worship"], p: "a shrine", d: ["A small shrine", "Offerings and candles", "A carved stone or statue"] },
+  { w: ["stable", "horse", "cart"], p: "a stable", d: ["Stalls for animals", "Hay stored up high", "Room to park a cart"] },
+  { w: ["throne", "jarl", "king", "queen", "chief", "chieftain", "royal"], p: "a jarl's throne room", d: ["A throne on a raised platform", "Banners and trophies", "Guards' posts by the door"] },
+  { w: ["tavern", "bar", "pub", "drink", "drinks"], p: "a tavern", d: ["A bar with mead behind it", "Tables and benches", "A fire and a spot for a bard"] },
+  { w: ["tower", "lookout", "watchtower", "watch"], p: "a lookout tower", d: ["A tall tower", "A platform at the top", "A signal fire or horn"] },
+  { w: ["tree", "treehouse", "treetop", "canopy"], p: "a treehouse", d: ["Platforms up in a tree", "Ladders or stairs up", "Bridges between branches"] },
+  { w: ["trophy", "trophies", "hunter", "hunting", "hunt"], p: "a hunter's trophy wall", d: ["Trophies mounted on the walls", "Bows and arrows on racks", "Hides drying"] },
+  { w: ["waterfall", "river", "stream", "creek", "water"], p: "running water", d: ["Water running through or past the build", "A bridge or stepping stones", "A water wheel or sluice"] },
+  { w: ["windmill", "mill", "flour"], p: "a windmill", d: ["A windmill", "Bags of flour", "A cart for deliveries"] },
+  { w: ["wolf", "wolves", "dog", "kennel"], p: "a wolf kennel", d: ["Pens for the wolves", "A warm spot to sleep", "Meat stored for feeding"] }
+];
