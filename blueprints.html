@@ -34,13 +34,10 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 .brief h3 { margin: 16px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
 .brief ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 .twist { margin: -6px 0 16px; padding: 8px 12px; border-left: 3px solid var(--teal); background: var(--code); border-radius: 0 7px 7px 0; }
-.yours { color: var(--violet); font-weight: 600; }
-.brief li.yours-d::marker { color: var(--violet); }
 .pic { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
 .pic p { margin: 0 0 8px; }
 .pic .ptext { font-size: 12.5px; line-height: 1.55; color: var(--soft); background: var(--code); border: 1px solid var(--line); border-radius: 7px; padding: 10px; max-height: 120px; overflow-y: auto; }
 .pic button { padding: 5px 11px; font-size: 12.5px; margin-top: 8px; }
-textarea#mine { min-height: 64px; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .fade { animation: fadein .35s ease; }
 @keyframes fadein { from { opacity: .2; transform: translateY(3px); } to { opacity: 1; transform: none; } }
@@ -72,11 +69,6 @@ textarea#mine { min-height: 64px; }
 
   <div class="fields">
     <section class="card fields">
-      <h2 style="margin:0">Got part of an idea already?</h2>
-      <textarea id="mine" maxlength="300" placeholder="A waterfall, a lox barn, a ship on the roof, my friend's old house..." aria-label="Your own idea"></textarea>
-      <p class="small muted" style="margin:0" id="mine-help">Type a few words, like merchant, waterfall or wolf kennel. Your part gets worked into the story and the details, and rolls lean toward ideas that fit it. Leave it blank for a fully random roll.</p>
-    </section>
-    <section class="card fields">
       <h2 style="margin:0">How big?</h2>
       <div class="sizes" id="sizes" role="group" aria-label="Build size">
         <button type="button" data-size="quick">Quick build</button>
@@ -99,7 +91,7 @@ textarea#mine { min-height: 64px; }
     </section>
   </div>
 </main>
-<footer class="wrap site">About 100 hand-written ideas, mixed with biomes, styles and twists. A roll skips the last 20 ideas you saw, and leans toward your own words if you add some. We count page visits, nothing personal.</footer>
+<footer class="wrap site">About 100 hand-written ideas, mixed with biomes, styles and twists. A roll skips the last 20 ideas you saw. We count page visits, nothing personal.</footer>
 <div id="toast" class="toast" hidden role="status"></div>
 
 <script>
@@ -189,31 +181,9 @@ textarea#mine { min-height: 64px; }
   var B = store('bp2') || {}, locks = store('locks2') || {}, size = store('size') || 'weekend';
   var recent = store('recent') || [];   // the last few ideas, so a roll doesn't land on one you just saw
 
-  // The player's own words: rolls lean toward ideas that use the same words
-  var STOP = ' a an and are but for from have her his into its just like more not that the their them then there they this was what when with your about some want wants something maybe kind sort really very ';
-  function words(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).map(function (w) { return w.replace(/'s$/, '').replace(/s$/, ''); }).filter(function (w) { return w.length > 2 && STOP.indexOf(' ' + w + ' ') === -1; }); }
-  function score(x, ws) { var hay = ' ' + words([x.t, x.k, x.s, x.d.join(' '), (x.b || []).join(' ')].join(' ')).join(' ') + ' '; return ws.reduce(function (n, w) { return n + (hay.indexOf(' ' + w + ' ') !== -1 ? 1 : 0); }, 0); }
-  // Player's part: find matching themes (in blueprint-ideas.js) so their words can be woven in
-  var THEMES = window.BP_THEMES || [];
-  function partThemes() {
-    var ws = words(B.mine); if (!ws.length) return [];
-    return THEMES.filter(function (th) { return th.w.some(function (w) { return ws.indexOf(words(w)[0]) !== -1; }); });
-  }
-  function partWords() {
-    var ws = words(B.mine);
-    partThemes().forEach(function (th) { th.w.forEach(function (w) { ws = ws.concat(words(w)); }); });
-    return ws;
-  }
   function rollPart(k) {
     if (k === 'idea') {
       var fresh = IDEAS.filter(function (x) { return recent.indexOf(x.t) === -1 && (!locks.biome || !x.b || x.b.indexOf(B.biome) !== -1); });
-      var ws = partWords();
-      if (ws.length) {
-        // with your own words, any matching idea can come up again, just not the last two you saw
-        var pool = IDEAS.filter(function (x) { return recent.slice(0, 2).indexOf(x.t) === -1 && (!locks.biome || !x.b || x.b.indexOf(B.biome) !== -1); }), best = 0;
-        pool.forEach(function (x) { best = Math.max(best, score(x, ws)); });
-        if (best > 0) fresh = pool.filter(function (x) { return score(x, ws) >= Math.max(1, best - 1); });
-      }
       B.idea = pick(fresh.length ? fresh : IDEAS).t;
       recent.unshift(B.idea); recent = recent.slice(0, 20); store('recent', recent);
     }
@@ -229,45 +199,24 @@ textarea#mine { min-height: 64px; }
   }
   function title() { return idea(B.idea).t; }
   function where() { var b = BIOMES.find(function (x) { return x[0] === B.biome; }); return b ? b[1] : ''; }
-  function mine() { var t = String(B.mine || '').trim(); return t === t.toUpperCase() ? t.toLowerCase() : t; }
-  // How the player's part reads in a sentence: a known theme, or their own words in quotes
-  function partPhrase() {
-    if (!mine()) return '';
-    var th = partThemes().slice(0, 2).map(function (x) { return x.p; });
-    return th.length ? th.join(' and ') : '"' + mine().replace(/[.!]+$/, '') + '"';
-  }
-  var BLENDS = [
-    'And somewhere in all of this there\'s {P}. Figure out who runs it and why it ended up here.',
-    'Work {P} into it, and make it feel like it has been part of the place for years.',
-    'Your piece of it is {P}. Think about how that changes the way this place gets used.',
-    'Add {P} to the mix. It should make sense for the people who live and work here.'
-  ];
-  function blend() {
-    var P = partPhrase(); if (!P) return '';
-    if (!partThemes().length) return 'Your own idea goes in too: ' + P + '. Find the spot where it fits best.';
-    var h = 0, t = idea(B.idea).t; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 997;
-    return BLENDS[h % BLENDS.length].replace('{P}', P);
-  }
-  function partDetails() { var d = []; partThemes().slice(0, 2).forEach(function (th) { d = d.concat(th.d.slice(0, 2)); }); return d.slice(0, 3); }
   function picPrompt() {
     var I = idea(B.idea), tw = B.twist && B.twist !== NO_TWIST ? ' Building idea: ' + B.twist.charAt(0).toLowerCase() + B.twist.slice(1).replace(/\.$/, '') + '.' : '';
     var name = I.t.charAt(0).toLowerCase() + I.t.slice(1);
     return (/^[aeiou]/i.test(name) ? 'An ' : 'A ') + name + ', ' + (BIOME_PIC[B.biome] || '') + '. ' + I.s +
-      (mine() ? ' Worked into it: ' + partPhrase().replace(/"/g, '') + '.' : '') +
       ' The building is ' + (STYLE_PIC[B.style] || B.style.toLowerCase()) + '.' + tw +
-      ' Details: ' + partDetails().concat(musts()).map(function (m) { return m.charAt(0).toLowerCase() + m.slice(1); }).join(', ') + '. ' + PIC_LOOK;
+      ' Details: ' + musts().map(function (m) { return m.charAt(0).toLowerCase() + m.slice(1); }).join(', ') + '. ' + PIC_LOOK;
   }
-  function story() { return idea(B.idea).s + (blend() ? ' ' + blend() : '') + (B.twist && B.twist !== NO_TWIST ? '\nTwist: ' + B.twist : ''); }
+  function story() { return idea(B.idea).s + (B.twist && B.twist !== NO_TWIST ? '\nTwist: ' + B.twist : ''); }
   function musts() { return (B.musts || []).slice(0, SIZES[size].musts); }
 
   function draw(anim) {
     var S = SIZES[size], I = idea(B.idea);
     $('brief').innerHTML = '<div' + (anim ? ' class="fade"' : '') + '>' +
       '<p class="kicker">Odin\'s Blueprint · ' + esc(I.k) + '</p><h2 class="bt">' + esc(I.t) + '</h2>' +
-      '<h3 style="margin-top:4px">Inspiration</h3><p class="story">' + esc(I.s) + (blend() ? ' <span class="yours">' + esc(blend()) + '</span>' : '') + '</p>' +
+      '<h3 style="margin-top:4px">Inspiration</h3><p class="story">' + esc(I.s) + '</p>' +
       (B.twist && B.twist !== NO_TWIST ? '<p class="twist"><b>Twist:</b> ' + esc(B.twist) + '</p>' : '') +
       '<div class="meta"><span class="chip type">' + esc(B.style) + '</span><span class="chip">' + esc(B.biome) + '</span><span class="chip">' + esc(S.label) + '</span><span class="chip">' + esc(S.time.split(' (')[0]) + '</span></div>' +
-      '<h3>Ideas for things you could add</h3><ul>' + partDetails().map(function (m) { return '<li class="yours-d">' + esc(m) + '</li>'; }).join('') + musts().map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' +
+      '<h3>Ideas for things you could add</h3><ul>' + musts().map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' +
       '<h3>Time</h3><p style="margin:0">' + esc(S.time) + '</p>' +
       '<p class="small muted" style="margin:16px 0 0">Treat this as a starting point. Change anything you like and make it your own.</p>' +
       '<div class="pic"><p class="small">Want a visual image of this idea? Copy the prompt below and paste it into whatever AI tool you use.</p>' +
@@ -285,8 +234,6 @@ textarea#mine { min-height: 64px; }
   }
 
   $('roll').addEventListener('click', function () { roll(); });
-  $('mine').value = B.mine || '';
-  var mt; $('mine').addEventListener('input', function () { B.mine = this.value; store('bp2', B); clearTimeout(mt); mt = setTimeout(function () { draw(); }, 250); });
   $('brief').addEventListener('click', function (e) {
     if (!e.target.closest('#pcopy')) return;
     var text = picPrompt(), done = function () { toast('Prompt copied'); };
@@ -309,7 +256,7 @@ textarea#mine { min-height: 64px; }
     d = d && d.projects ? d : { projects: [], sessions: [], running: null };
     var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     d.projects.push({ id: id, name: title(), type: size === 'showcase' ? 'Showcase Build' : 'Other', fields: {}, created: Date.now(),
-      brief: { story: story(), style: B.style, musts: partDetails().concat(musts()) } });
+      brief: { story: story(), style: B.style, musts: musts() } });
     try { localStorage.setItem(KEY, JSON.stringify(d)); localStorage.setItem(KEY + '.sel', id); } catch (e) { toast('Could not save. Is this a private window?'); return; }
     location.href = 'projects.html';
   });
