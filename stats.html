@@ -86,7 +86,6 @@ main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
     </div>
     <div class="col">
       <section class="card fields"><h2 style="margin:0">Race leaderboard</h2><div class="lb" id="races"></div></section>
-      <section class="card fields"><h2 style="margin:0">Who's what rank</h2><div class="roster" id="roster"></div></section>
     </div>
   </div>
 </main>
@@ -132,7 +131,7 @@ main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
     var sec = function (s) { return data.filter(function (r) { return r.sec === s; }); };
     var info = {}; sec('Info').forEach(function (r) { info[r.label] = r.value; });
     if (info.Era) { $('tagline').textContent = 'How the Builders Guild is doing in ' + info.Era + '.'; $('era').textContent = info.Era; $('era').hidden = false; }
-    $('status').textContent = 'Everything here starts over each era.' + (info.Updated ? ' Last updated ' + info.Updated + '.' : '');
+    $('status').textContent = info.Updated ? 'Last updated ' + info.Updated + '.' : '';
     var ov = {}; sec('Overview').forEach(function (r) { ov[r.label] = r; });
     $('tiles').innerHTML = TILES.filter(function (t) { return ov[t[0]]; }).map(function (t) {
       var r = ov[t[0]];
@@ -140,12 +139,6 @@ main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
     }).join('');
     // Builder isn't a rank, so it's left off
     $('ranks').innerHTML = bars(sec('Ranks').filter(function (r) { return r.label !== 'Builder'; }).reverse(), 'No ranks yet.');
-    var roster = sec('Roster'), order = ['Architect', 'Contractor', 'Mason'];
-    $('roster').innerHTML = roster.length ? order.map(function (rank) {
-      var names = roster.filter(function (r) { return r.value === rank; }).map(function (r) { return r.label; });
-      if (!names.length) return '';
-      return '<div class="rk ' + rank + '"><h3>' + rank + '<span class="n">(' + names.length + ')</span></h3><div class="names">' + names.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</div></div>';
-    }).join('') : '<p class="empty">Shows up after the next stats refresh.</p>';
     $('ach').innerHTML = bars(sec('Achievements'), 'Nobody has been announced for one yet. Soon!');
     // leaderboard: race wins per builder, most first; ties share a place
     var wins = {};
