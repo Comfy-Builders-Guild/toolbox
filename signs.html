@@ -43,7 +43,12 @@ h2.foldable { display: flex; align-items: center; gap: 6px; }
 .count .ok { color: var(--ok); } .count .bad { color: var(--stop); }
 .out { font-family: var(--f-mono); font-size: 12px; background: var(--code); border: 1px solid var(--line); border-radius: 7px; padding: 10px; overflow-wrap: anywhere; white-space: pre-wrap; max-height: 200px; overflow-y: auto; }
 .stops { display: grid; gap: 8px; }
-.stopr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.stopr { display: grid; grid-template-columns: 52px 44px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.stopr .lbl { font-size: 12px; font-weight: 700; color: var(--soft); }
+.pal { display: flex; flex-wrap: wrap; gap: 4px; }
+.pal button { padding: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: grid; grid-template-rows: 26px auto; min-width: 58px; background: var(--card); }
+.pal button i { display: block; }
+.pal button span { font-family: var(--f-mono); font-size: 10.5px; padding: 2px 4px; color: var(--ink); }
 .stopr input[type="color"] { width: 44px; height: 38px; padding: 2px; }
 .swatch { display: flex; height: 22px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
 .swatch i { flex: 1; }
@@ -150,9 +155,17 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
       <p class="small muted" style="margin:0">Lower opacity makes the text see-through and also lowers the glow.</p>
       <div class="bar" id="one-wrap"><input id="one-col" type="color" value="#ffd27a" aria-label="Sign color"><input id="one-hex" type="text" maxlength="7" style="width:110px" aria-label="Hex code"></div>
       <div class="fields" id="grad-wrap">
+        <div class="seg" id="gcount" role="group" aria-label="How many colors">
+          <button type="button" data-v="two">2 colors</button>
+          <button type="button" data-v="three">3+ colors</button>
+        </div>
         <div class="stops" id="stops"></div>
-        <div class="btns"><button type="button" id="g-add">+ Add color</button><button type="button" class="ghost" id="g-flip">Flip</button></div>
-        <div class="swatch" id="swatch" aria-hidden="true"></div>
+        <div class="btns"><button type="button" id="g-add">+ Add a middle color</button><button type="button" class="ghost" id="g-flip">Flip</button></div>
+        <div class="field"><label for="g-steps">Steps in between: <span id="g-steps-v">5</span></label>
+          <input id="g-steps" type="range" min="1" max="40" step="1" value="5" style="padding:0"></div>
+        <label class="check" style="font-size:14px"><input type="checkbox" id="g-each"> One shade per letter instead (smoothest, uses the most characters)</label>
+        <p class="small muted" style="margin:0" id="g-note">Fewer steps means letters share colors, which saves characters. Tap a color below to copy its hex code.</p>
+        <div class="pal" id="pal"></div>
         <div class="row2">
           <div class="field"><label for="g-mode">Fade across</label>
             <select id="g-mode"><option value="letters">Every letter</option><option value="words">Every word</option></select></div>
@@ -296,17 +309,17 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
 
   // Everything about the sign lives here, and is saved on this device
   function blank() { return { look: '', text: '', color: 'none', col: '#FFD27A', stops: ['#F5D896', '#C4672B'], fade: 'letters', tag: 'short', size: '', lh: '', b: false, i: false, u: false, s: false, party: false, curved: false,
-    align: '', cspace: '', voff: '', indent: '', rot: '', sc: false, keep: false, alpha: 100, floating: false,
+    gmode: 'two', steps: 5, each: false, align: '', cspace: '', voff: '', indent: '', rot: '', sc: false, keep: false, alpha: 100, floating: false,
     cv: { size: 18, step: 6, R: 300, base: -120, lh: 10 }, fl: { size: 8, lh: 3.5, h: 0, v: 0 } }; }
   var S; try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
   if (!S || !S.cv) { S = blank(); applyLook(LOOKS.filter(function (l) { return l.name === 'Guild gold'; })[0], true); }
-  else { var B0 = blank(); Object.keys(B0).forEach(function (k) { if (S[k] === undefined) S[k] = B0[k]; }); }
+  else { var B0 = blank(); if (S.gmode === undefined) S.gmode = (S.stops || []).length > 2 ? 'three' : 'two'; Object.keys(B0).forEach(function (k) { if (S[k] === undefined) S[k] = B0[k]; }); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   function applyLook(L, quiet) {
     var keepCv = S.cv, keepFl = S.fl;
     S = blank(); S.cv = keepCv || S.cv; S.fl = keepFl || S.fl; S.look = L.name; S.text = L.text; S.color = L.color || 'none';
-    if (L.col) S.col = L.col; if (L.stops) S.stops = L.stops.slice();
+    if (L.col) S.col = L.col; if (L.stops) { S.stops = L.stops.slice(); S.gmode = L.stops.length > 2 ? 'three' : 'two'; }
     ['b', 'i', 'u', 's', 'party', 'curved'].forEach(function (k) { S[k] = !!L[k]; });
     if (L.size) S.size = String(L.size);
     if (!quiet) { syncInputs(); draw(); }
@@ -332,6 +345,15 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     return /^#(.)\1(.)\2(.)\3$/.test(c) ? '#' + c[1] + c[3] + c[5] : c;
   }
   function otag(c) { c = hexOut(c); return S.tag === 'short' ? '<' + c + '>' : '<color=' + c + '>'; }
+  // The gradient's colors: start, the steps in between, end (or one shade per letter)
+  function stopsUsed() { return S.gmode === 'two' ? [S.stops[0], S.stops[S.stops.length - 1]] : S.stops; }
+  function palette() { return spread(S.steps + 2, stopsUsed()); }
+  function letterColors(n) {
+    if (n <= 0) return [];
+    if (S.each) return spread(n, stopsUsed());
+    var pal = palette();
+    return Array.from({ length: n }, function (_, i) { return pal[n === 1 ? 0 : Math.round(i / (n - 1) * (pal.length - 1))]; });
+  }
   function ctag(c, t) { return otag(c) + t + '</color>'; }
   // White is set on purpose: without ComfySigns, sign text is black unless a color is given
   function whiteTag() { return S.color === 'none' ? otag('#FFFFFF') : ''; }
@@ -342,16 +364,16 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     var parts = raw.split(/(<[^>]*>)/);
     if (S.fade === 'words') {
       var n = 0; parts.forEach(function (p) { if (p && p.charAt(0) !== '<') n += p.split(/\s+/).filter(Boolean).length; });
-      var cols = spread(n), j = 0;
+      var cols = letterColors(n), j = 0;
       return parts.map(function (p) { if (!p || p.charAt(0) === '<') return p; return p.split(/(\s+)/).map(function (w) { return (!w || /^\s+$/.test(w)) ? w : ctag(cols[j++], w); }).join(''); }).join('');
     }
     var count = 0; parts.forEach(function (p) { if (p && p.charAt(0) !== '<') count += Array.from(p).filter(function (c) { return !/\s/.test(c); }).length; });
-    var cols2 = spread(count), i = 0;
+    var cols2 = letterColors(count), i = 0;
     return parts.map(function (p) {
       if (!p || p.charAt(0) === '<') return p;
       var out = '', run = '', runCol = '';
       var flush = function () { if (run) out += ctag(runCol, run); run = ''; };
-      Array.from(p).forEach(function (c) { if (/\s/.test(c)) { flush(); out += c; return; } var col = cols2[i++]; if (col !== runCol) { flush(); runCol = col; } run += c; });
+      Array.from(p).forEach(function (c) { if (/\s/.test(c)) { if (run) run += c; else out += c; return; } var col = cols2[i++]; if (col !== runCol) { flush(); runCol = col; } run += c; });
       flush(); return out;
     }).join('');
   }
@@ -384,7 +406,7 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     var text = curveText(), n = text.length, even = n % 2 === 0, cv = S.cv;
     var pos = []; for (var p = -8; p <= 8; p++) { pos.push(p); if (even && p === 0) pos.push(0); }
     var mid = even ? 9 : 8, start = even ? mid - n / 2 : mid - (n - 1) / 2;
-    var cols = S.color === 'grad' ? spread(n) : [];
+    var cols = S.color === 'grad' ? letterColors(n) : [];
     return pos.map(function (p, idx) {
       var deg = cv.step * p, letter = idx >= start && idx < start + n ? text[idx - start] : null;
       return { p: p, letter: letter, deg: deg, indent: Math.round((cv.base + cv.R * Math.cos(deg * Math.PI / 180)) * 10) / 10, rot: -90 - deg, size: cv.size,
@@ -409,7 +431,7 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     var ob = '', cb = '';
     ['b', 'i'].forEach(function (k) { if (S[k]) { ob += '<' + k + '>'; cb = '</' + k + '>' + cb; } });
     var head = '<rotate=-90><size=' + f.size + '><line-height=' + f.lh + '>' + (Number(f.h) ? '<voffset=' + f.h + '>' : '') + (Number(f.v) ? '<indent=' + f.v + '>' : '');
-    var cols = S.color === 'grad' ? spread(t.filter(function (c) { return c !== ' '; }).length) : [], j = 0, last = '';
+    var cols = S.color === 'grad' ? letterColors(t.filter(function (c) { return c !== ' '; }).length) : [], j = 0, last = '';
     var body = t.map(function (c) {
       if (S.color !== 'grad' || c === ' ') return c;
       var col = cols[j++]; if (col === last) return c; last = col; return otag(col) + c;
@@ -458,7 +480,7 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     }).join('') + '</svg>';
   }
   function floatPicture() {
-    var t = floatText(), f = S.fl, cols = S.color === 'grad' ? spread(t.filter(function (c) { return c !== ' '; }).length) : [], j = 0;
+    var t = floatText(), f = S.fl, cols = S.color === 'grad' ? letterColors(t.filter(function (c) { return c !== ' '; }).length) : [], j = 0;
     var k = 3, fs = f.size * k * 0.9, gap = Math.max(fs * 0.55, (f.lh || 0) * k * 1.1);
     var w = Math.max(320, t.length * gap + 80), cx = w / 2 - (Number(f.h) || 0) * k, cy = 110 - (Number(f.v) || 0) * k;
     var letters = t.map(function (c, i) {
@@ -482,13 +504,17 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
   $('size').innerHTML += SIZES.map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('');
 
   function drawStops() {
-    $('stops').innerHTML = S.stops.map(function (c, i) {
-      return '<div class="stopr"><input type="color" value="' + c.toLowerCase() + '" data-i="' + i + '" aria-label="Color ' + (i + 1) + '"><input type="text" value="' + c + '" data-hex="' + i + '" maxlength="7" aria-label="Hex code ' + (i + 1) + '">' +
-        (S.stops.length > 2 ? '<button type="button" class="ghost danger" data-rm="' + i + '" aria-label="Remove color">✕</button>' : '<span></span>') + '</div>';
+    var last = S.stops.length - 1;
+    var idx = S.gmode === 'two' ? [0, last] : S.stops.map(function (_, i) { return i; });
+    $('stops').innerHTML = idx.map(function (i) {
+      var c = S.stops[i], lbl = i === 0 ? 'Start' : i === last ? 'End' : 'Middle';
+      return '<div class="stopr"><span class="lbl">' + lbl + '</span><input type="color" value="' + c.toLowerCase() + '" data-i="' + i + '" aria-label="' + lbl + ' color"><input type="text" value="' + c + '" data-hex="' + i + '" maxlength="7" aria-label="' + lbl + ' hex code">' +
+        (S.gmode !== 'two' && i !== 0 && i !== last ? '<button type="button" class="ghost danger" data-rm="' + i + '" aria-label="Remove color">✕</button>' : '<span></span>') + '</div>';
     }).join('');
   }
   function syncInputs() {
     $('txt').value = S.text; $('one-col').value = S.col.toLowerCase(); $('one-hex').value = S.col.toUpperCase();
+    $('g-steps').value = S.steps; $('g-each').checked = S.each;
     $('g-mode').value = S.fade; $('g-tag').value = S.tag; $('size').value = S.size; $('lh').value = S.lh;
     ['b', 'i', 'u', 's', 'party'].forEach(function (k) { $('st-' + k).checked = S[k]; });
     $('curved').checked = S.curved; $('floating').checked = S.floating;
@@ -502,7 +528,10 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     document.querySelectorAll('#looks button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.look && b.dataset.look === S.look ? 'true' : 'false'); });
     document.querySelectorAll('#cmode button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === S.color ? 'true' : 'false'); });
     $('one-wrap').hidden = S.color !== 'one'; $('grad-wrap').hidden = S.color !== 'grad';
-    $('swatch').innerHTML = spread(24).map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('');
+    document.querySelectorAll('#gcount button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === S.gmode ? 'true' : 'false'); });
+    $('g-add').hidden = S.gmode === 'two'; $('g-steps').disabled = S.each; $('g-steps-v').textContent = S.each ? 'one per letter' : S.steps;
+    var pal = S.each ? spread(Math.max(2, Math.min(40, Array.from(S.text.replace(/<[^>]*>|\s/g, '')).length)), stopsUsed()) : palette();
+    $('pal').innerHTML = pal.map(function (c) { return '<button type="button" data-copy="' + c + '" title="Copy ' + c + '"><i style="background:' + c + '"></i><span>' + c + '</span></button>'; }).join('');
     $('curve-wrap').hidden = !S.curved; $('turn-wrap').hidden = !S.curved; $('float-wrap').hidden = !S.floating;
     $('alpha-v').textContent = S.alpha + '%';
     $('sign').classList.toggle('sky', !!S.floating);
@@ -542,7 +571,19 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     if (h !== undefined && /^#?[0-9a-f]{6}$/i.test(e.target.value.trim())) { S.stops[h] = ('#' + e.target.value.trim().replace('#', '')).toUpperCase(); var c = document.querySelector('[data-i="' + h + '"]'); if (c) c.value = S.stops[h].toLowerCase(); edited(); draw(); }
   });
   $('stops').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; S.stops.splice(Number(b.dataset.rm), 1); drawStops(); edited(); draw(); });
-  $('g-add').addEventListener('click', function () { if (S.stops.length >= 6) { toast('Up to 6 colors'); return; } S.stops.push(S.stops[S.stops.length - 1]); drawStops(); edited(); draw(); });
+  $('g-add').addEventListener('click', function () {
+    if (S.stops.length >= 6) { toast('Up to 6 colors'); return; }
+    var mid = spread(3, [S.stops[S.stops.length - 2], S.stops[S.stops.length - 1]])[1];   // new middle color halfway between the last two
+    S.stops.splice(S.stops.length - 1, 0, mid); drawStops(); edited(); draw();
+  });
+  $('gcount').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    S.gmode = b.dataset.v; if (S.gmode === 'two' && S.stops.length > 2) S.stops = [S.stops[0], S.stops[S.stops.length - 1]];
+    drawStops(); edited(); draw();
+  });
+  $('g-steps').addEventListener('input', function () { S.steps = Number(this.value); edited(); draw(); });
+  $('g-each').addEventListener('change', function () { S.each = this.checked; edited(); draw(); });
+  $('pal').addEventListener('click', function (e) { var b = e.target.closest('[data-copy]'); if (b) copy(b.dataset.copy, 'Copied ' + b.dataset.copy); });
   $('g-flip').addEventListener('click', function () { S.stops.reverse(); drawStops(); edited(); draw(); });
   $('g-mode').addEventListener('change', function () { S.fade = this.value; draw(); });
   $('g-tag').addEventListener('change', function () { S.tag = this.value; draw(); });
