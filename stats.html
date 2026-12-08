@@ -19,7 +19,15 @@ main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
 .tile .big { font-family: var(--f-head); font-size: 34px; font-weight: 700; color: var(--ink); line-height: 1.1; }
 .tile .lbl { font-weight: 700; font-size: 14px; }
 .tile .sub { font-size: 12px; color: var(--soft); }
-.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; align-items: start; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.cols .col { display: grid; gap: 18px; min-width: 0; }
+@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.roster { display: grid; gap: 14px; }
+.rk h3 { margin: 0 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+.rk h3 .n { font-family: var(--f-mono); letter-spacing: 0; margin-left: 4px; }
+.names { display: flex; flex-wrap: wrap; gap: 6px; }
+.names span { font-size: 13.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); }
+.rk.Architect .names span { border-color: #e0a048; }
 .bars { display: grid; gap: 9px; }
 .bar { display: grid; grid-template-columns: minmax(110px, 38%) minmax(0, 1fr) 44px; gap: 10px; align-items: center; font-size: 14px; }
 .bar .name { font-weight: 600; overflow-wrap: anywhere; }
@@ -65,13 +73,16 @@ main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
 <main class="wrap">
   <p class="status" id="status">Loading the latest numbers…</p>
   <div class="tiles" id="tiles"></div>
-  <div class="two">
-    <section class="card fields"><h2 style="margin:0">Ranks</h2><div class="bars" id="ranks"></div></section>
-    <section class="card fields"><h2 style="margin:0">After Architect achievements</h2><div class="bars" id="ach"></div></section>
-  </div>
-  <div class="two">
-    <section class="card fields"><h2 style="margin:0">Race leaderboard</h2><div class="lb" id="races"></div></section>
-    <section class="card fields"><h2 style="margin:0">Submissions by type</h2><div class="bars" id="types"></div></section>
+  <!-- two columns that stack on their own, so a short card doesn't leave a gap next to a tall one -->
+  <div class="cols">
+    <div class="col">
+      <section class="card fields"><h2 style="margin:0">Ranks</h2><div class="bars" id="ranks"></div></section>
+      <section class="card fields"><h2 style="margin:0">After Architect achievements</h2><div class="bars" id="ach"></div></section>
+    </div>
+    <div class="col">
+      <section class="card fields"><h2 style="margin:0">Race leaderboard</h2><div class="lb" id="races"></div></section>
+      <section class="card fields"><h2 style="margin:0">Who's what rank</h2><div class="roster" id="roster"></div></section>
+    </div>
   </div>
 </main>
 <footer class="wrap site" id="foot">Numbers come from the Builders Guild trackers and refresh about every 30 minutes.</footer>
@@ -122,10 +133,15 @@ main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
       var r = ov[t[0]];
       return '<div class="tile"><span class="big">' + fmt(r.value) + '</span><span class="lbl">' + esc(t[1]) + '</span>' + (r.detail ? '<span class="sub">' + esc(r.detail) + '</span>' : '') + '</div>';
     }).join('');
-    $('ranks').innerHTML = bars(sec('Ranks'), 'No ranks yet.');
+    // Builder isn't a rank, so it's left off
+    $('ranks').innerHTML = bars(sec('Ranks').filter(function (r) { return r.label !== 'Builder'; }).reverse(), 'No ranks yet.');
+    var roster = sec('Roster'), order = ['Architect', 'Contractor', 'Mason'];
+    $('roster').innerHTML = roster.length ? order.map(function (rank) {
+      var names = roster.filter(function (r) { return r.value === rank; }).map(function (r) { return r.label; });
+      if (!names.length) return '';
+      return '<div class="rk ' + rank + '"><h3>' + rank + '<span class="n">(' + names.length + ')</span></h3><div class="names">' + names.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</div></div>';
+    }).join('') : '<p class="empty">Shows up after the next stats refresh.</p>';
     $('ach').innerHTML = bars(sec('Achievements'), 'Nobody has been announced for one yet. Soon!');
-    // race winners only show on the Race winners card
-    $('types').innerHTML = bars(sec('Submissions').filter(function (r) { return r.label !== 'Race Winner'; }), 'No submissions yet.');
     // leaderboard: race wins per builder, most first; ties share a place
     var wins = {};
     sec('Races').forEach(function (r) { String(r.value).split(',').map(function (n) { return n.trim(); }).filter(Boolean).forEach(function (n) { wins[n] = (wins[n] || 0) + 1; }); });
