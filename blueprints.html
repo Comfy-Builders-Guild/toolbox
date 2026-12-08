@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Odin's Blueprints · Builders Toolbox</title>
+<title>Inspiration Station · Builders Toolbox</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -23,6 +23,8 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 .part { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
 @media (max-width: 480px) { .part { grid-template-columns: minmax(0, 1fr) auto auto; } .part label { grid-column: 1 / -1; margin: 0; } }
 .part label { margin: 0; }
+.part.spec { grid-template-columns: 110px minmax(0, 1fr); }
+.chip.spec { background: color-mix(in srgb, var(--teal) 18%, var(--chip)); }
 .part select { padding: 8px 10px; }
 .part button { padding: 7px 10px; font-size: 13px; }
 .part button[aria-pressed="true"] { background: color-mix(in srgb, var(--violet) 22%, var(--card)); border-color: var(--violet); }
@@ -49,16 +51,16 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
   <div class="wrap">
     <div>
       <p class="eyebrow">Builders Toolbox</p>
-      <h1>ODIN'S BLUEPRINTS</h1>
+      <h1>INSPIRATION STATION</h1>
     </div>
-    <p class="tagline">Not sure what to build? Roll a blueprint. Keep the parts you like and roll the rest again.</p>
+    <p class="tagline">Not sure what to build? Roll an idea. Keep the parts you like and roll the rest again.</p>
   </div>
   <nav class="tabs" aria-label="Toolbox"><div class="wrap">
     <a href="index.html">Home</a>
     <a href="projects.html">Projects</a>
     <a href="quests.html">Quests &amp; Activities</a>
     <a href="signs.html">Sign Studio</a>
-    <a href="blueprints.html" aria-current="page">Odin's Blueprints</a>
+    <a href="blueprints.html" aria-current="page">Inspiration Station</a>
     <a href="links.html">Links &amp; Guides</a>
   </div></nav>
   <div class="stripe"></div>
@@ -69,29 +71,31 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 
   <div class="fields">
     <section class="card fields">
-      <h2 style="margin:0">How big?</h2>
+      <h2 style="margin:0">How big or small do you want to build?</h2>
       <div class="sizes" id="sizes" role="group" aria-label="Build size">
         <button type="button" data-size="quick">Quick build</button>
         <button type="button" data-size="weekend">Weekend project</button>
         <button type="button" data-size="showcase">Showcase</button>
       </div>
-      <button type="button" class="roll" id="roll">🎲 ROLL A BLUEPRINT</button>
+      <button type="button" class="roll" id="roll">🎲 ROLL AN IDEA</button>
     </section>
     <section class="card fields">
-      <h2 style="margin:0">The parts</h2>
+      <h2 style="margin:0">Mix and match</h2>
+      <div class="part spec"><label for="spec">Specialty</label><select id="spec"></select></div>
+      <p class="small muted" style="margin:0" id="spec-help">Building for a commission? Pick the specialty and every roll stays inside it.</p>
       <p class="small muted" style="margin:0">Pick any part yourself, or tap 🔒 to keep it when you roll again.</p>
       <div class="parts" id="parts"></div>
     </section>
     <section class="card fields">
-      <h2 style="margin:0">Use it</h2>
+      <h2 style="margin:0">Start a project</h2>
       <div class="btns">
         <button type="button" class="primary" id="toproj">Start a project with this</button>
       </div>
-      <p class="small muted" style="margin:0">Starting a project adds it to your Projects page so you can time it.</p>
+      <p class="small muted" style="margin:0">Keep track of the time you spend on it from your Projects page.</p>
     </section>
   </div>
 </main>
-<footer class="wrap site">About 100 hand-written ideas, mixed with biomes, styles and twists. A roll skips the last 20 ideas you saw. We count page visits, nothing personal.</footer>
+<footer class="wrap site">About 170 hand-written ideas, mixed with biomes, styles and twists. A roll skips the last 20 ideas you saw. We count page visits, nothing personal.</footer>
 <div id="toast" class="toast" hidden role="status"></div>
 
 <script>
@@ -183,8 +187,14 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 
   function rollPart(k) {
     if (k === 'idea') {
-      var fresh = IDEAS.filter(function (x) { return recent.indexOf(x.t) === -1 && (!locks.biome || !x.b || x.b.indexOf(B.biome) !== -1); });
-      B.idea = pick(fresh.length ? fresh : IDEAS).t;
+      // stay inside the chosen specialty, keep a locked biome if possible, skip ideas seen lately
+      var inSpec = B.spec ? IDEAS.filter(function (x) { return (x.sp || []).indexOf(B.spec) !== -1; }) : IDEAS;
+      if (!inSpec.length) inSpec = IDEAS;
+      var okBiome = function (x) { return !locks.biome || !x.b || x.b.indexOf(B.biome) !== -1; };
+      var fresh = inSpec.filter(function (x) { return recent.indexOf(x.t) === -1 && okBiome(x); });
+      if (!fresh.length) fresh = inSpec.filter(function (x) { return recent.slice(0, 2).indexOf(x.t) === -1 && okBiome(x); });
+      if (!fresh.length) fresh = inSpec.filter(function (x) { return recent[0] !== x.t; });
+      B.idea = pick(fresh.length ? fresh : inSpec).t;
       recent.unshift(B.idea); recent = recent.slice(0, 20); store('recent', recent);
     }
     else if (k === 'biome') { var I = idea(B.idea); B.biome = I.b ? pick(I.b) : pick(BIOMES)[0]; }
@@ -209,13 +219,21 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
   function story() { return idea(B.idea).s + (B.twist && B.twist !== NO_TWIST ? '\nTwist: ' + B.twist : ''); }
   function musts() { return (B.musts || []).slice(0, SIZES[size].musts); }
 
+  // Which specialties to show on the card: the one picked, or what the idea fits (up to 2)
+  function specsFor(I) { var sp = I.sp || []; if (B.spec && sp.indexOf(B.spec) !== -1) return [B.spec]; return sp.slice(0, 2); }
+  var SPECS = [];
+  IDEAS.forEach(function (x) { (x.sp || []).forEach(function (s) { if (SPECS.indexOf(s) === -1) SPECS.push(s); }); });
+  SPECS.sort(az);
+  $('spec').innerHTML = '<option value="">Any specialty</option>' + SPECS.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+  $('spec').value = B.spec || '';
+  $('spec').addEventListener('change', function () { B.spec = this.value; store('bp2', B); roll('idea'); });
   function draw(anim) {
     var S = SIZES[size], I = idea(B.idea);
     $('brief').innerHTML = '<div' + (anim ? ' class="fade"' : '') + '>' +
-      '<p class="kicker">Odin\'s Blueprint · ' + esc(I.k) + '</p><h2 class="bt">' + esc(I.t) + '</h2>' +
+      '<p class="kicker">Build idea · ' + esc(I.k) + '</p><h2 class="bt">' + esc(I.t) + '</h2>' +
       '<h3 style="margin-top:4px">Inspiration</h3><p class="story">' + esc(I.s) + '</p>' +
       (B.twist && B.twist !== NO_TWIST ? '<p class="twist"><b>Twist:</b> ' + esc(B.twist) + '</p>' : '') +
-      '<div class="meta"><span class="chip type">' + esc(B.style) + '</span><span class="chip">' + esc(B.biome) + '</span><span class="chip">' + esc(S.label) + '</span><span class="chip">' + esc(S.time.split(' (')[0]) + '</span></div>' +
+      '<div class="meta">' + specsFor(I).map(function (x) { return '<span class="chip spec">Specialty: ' + esc(x) + '</span>'; }).join('') + '<span class="chip type">' + esc(B.style) + '</span><span class="chip">' + esc(B.biome) + '</span><span class="chip">' + esc(S.label) + '</span><span class="chip">' + esc(S.time.split(' (')[0]) + '</span></div>' +
       '<h3>Ideas for things you could add</h3><ul>' + musts().map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' +
       '<h3>Time</h3><p style="margin:0">' + esc(S.time) + '</p>' +
       '<p class="small muted" style="margin:16px 0 0">Treat this as a starting point. Change anything you like and make it your own.</p>' +
