@@ -13,6 +13,8 @@
 main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
 [hidden] { display: none !important; }
 .status { font-size: 13px; color: var(--soft); margin: 0; }
+.erabar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.era { font-family: var(--f-head); font-weight: 700; font-size: 20px; letter-spacing: .04em; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--teal); color: var(--teal); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
 .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 2px; position: relative; overflow: hidden; }
 .tile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--frost); }
@@ -71,7 +73,10 @@ main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
 </header>
 
 <main class="wrap">
-  <p class="status" id="status">Loading the latest numbers…</p>
+  <div class="erabar">
+    <span class="era" id="era" hidden></span>
+    <p class="status" id="status">Loading the latest numbers…</p>
+  </div>
   <div class="tiles" id="tiles"></div>
   <!-- two columns that stack on their own, so a short card doesn't leave a gap next to a tall one -->
   <div class="cols">
@@ -126,8 +131,8 @@ main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
     var data = rows.slice(1).filter(function (r) { return r[0]; }).map(function (r) { return { sec: r[0], label: r[1], value: r[2], detail: r[3] || '' }; });
     var sec = function (s) { return data.filter(function (r) { return r.sec === s; }); };
     var info = {}; sec('Info').forEach(function (r) { info[r.label] = r.value; });
-    if (info.Era) $('tagline').textContent = 'How the Builders Guild is doing in ' + info.Era + '.';
-    $('status').textContent = info.Updated ? 'Last updated ' + info.Updated + '.' : '';
+    if (info.Era) { $('tagline').textContent = 'How the Builders Guild is doing in ' + info.Era + '.'; $('era').textContent = info.Era; $('era').hidden = false; }
+    $('status').textContent = 'Everything here starts over each era.' + (info.Updated ? ' Last updated ' + info.Updated + '.' : '');
     var ov = {}; sec('Overview').forEach(function (r) { ov[r.label] = r; });
     $('tiles').innerHTML = TILES.filter(function (t) { return ov[t[0]]; }).map(function (t) {
       var r = ov[t[0]];
