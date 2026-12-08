@@ -32,6 +32,12 @@ main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
 .race .rw { font-size: 15px; }
 .race .rw::before { content: "🏆 "; }
 .race .rc { font-size: 12px; color: var(--soft); }
+.lb { display: grid; gap: 6px; }
+.lbr { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: color-mix(in srgb, var(--chip) 40%, var(--card)); }
+.lbr .pl { font-family: var(--f-head); font-weight: 700; font-size: 18px; text-align: center; }
+.lbr .nm { font-weight: 600; overflow-wrap: anywhere; }
+.lbr .wn { font-family: var(--f-mono); font-weight: 600; white-space: nowrap; }
+.lbr.top1 { border-color: #e0a048; } .lbr.top2 { border-color: #b8b8b8; } .lbr.top3 { border-color: #b0703a; }
 .empty { font-size: 14px; color: var(--soft); margin: 0; }
 </style>
 </head>
@@ -64,7 +70,7 @@ main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
     <section class="card fields"><h2 style="margin:0">After Architect achievements</h2><div class="bars" id="ach"></div></section>
   </div>
   <div class="two">
-    <section class="card fields"><h2 style="margin:0">Race winners</h2><div class="races" id="races"></div></section>
+    <section class="card fields"><h2 style="margin:0">Race leaderboard</h2><div class="lb" id="races"></div></section>
     <section class="card fields"><h2 style="margin:0">Submissions by type</h2><div class="bars" id="types"></div></section>
   </div>
 </main>
@@ -120,9 +126,16 @@ main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
     $('ach').innerHTML = bars(sec('Achievements'), 'Nobody has been announced for one yet. Soon!');
     // race winners only show on the Race winners card
     $('types').innerHTML = bars(sec('Submissions').filter(function (r) { return r.label !== 'Race Winner'; }), 'No submissions yet.');
-    var races = sec('Races');
-    $('races').innerHTML = races.length ? races.map(function (r) {
-      return '<div class="race"><span class="rt">' + esc(r.label) + '</span><span class="rw">' + esc(r.value) + '</span>' + (r.detail ? '<span class="rc">' + esc(r.detail) + '</span>' : '') + '</div>';
+    // leaderboard: race wins per builder, most first; ties share a place
+    var wins = {};
+    sec('Races').forEach(function (r) { String(r.value).split(',').map(function (n) { return n.trim(); }).filter(Boolean).forEach(function (n) { wins[n] = (wins[n] || 0) + 1; }); });
+    var board = Object.keys(wins).map(function (n) { return { name: n, wins: wins[n] }; })
+      .sort(function (a, b) { return b.wins - a.wins || a.name.localeCompare(b.name); });
+    var place = 0, prev = null;
+    board.forEach(function (r, i) { if (r.wins !== prev) { place = i + 1; prev = r.wins; } r.place = place; });
+    var MEDAL = { 1: '🥇', 2: '🥈', 3: '🥉' };
+    $('races').innerHTML = board.length ? board.slice(0, 15).map(function (r) {
+      return '<div class="lbr' + (r.place <= 3 ? ' top' + r.place : '') + '"><span class="pl">' + (MEDAL[r.place] || r.place) + '</span><span class="nm">' + esc(r.name) + '</span><span class="wn">' + r.wins + (r.wins === 1 ? ' win' : ' wins') + '</span></div>';
     }).join('') : '<p class="empty">No races yet this era.</p>';
   }
 
