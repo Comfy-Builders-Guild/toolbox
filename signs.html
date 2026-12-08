@@ -33,6 +33,7 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 textarea.txt { min-height: 110px; font-family: var(--f-mono); font-size: 14px; }
 .sign { --wood: #6b4a2b; --wood2: #57391f; border-radius: 8px; padding: 18px; min-height: 170px; overflow: auto; display: grid; place-items: center;
   background: repeating-linear-gradient(0deg, var(--wood) 0 22px, var(--wood2) 22px 24px); box-shadow: inset 0 0 0 4px #3d2814; }
+.sign.sky { background: linear-gradient(#2b3440, #4a5664); box-shadow: inset 0 0 0 4px #1d232b; }
 .sign .face { color: #fff; font-family: "Norse", "Averia Serif Libre", Georgia, serif; font-size: 26px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; text-shadow: 0 1px 2px rgba(0,0,0,.6); width: 100%; }
 .count { display: flex; flex-wrap: wrap; gap: 8px; }
 .count span { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: var(--chip); }
@@ -67,7 +68,7 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     <a href="projects.html">Projects</a>
     <a href="quests.html">Quests &amp; Activities</a>
     <a href="signs.html" aria-current="page">Sign Studio</a>
-    <a href="blueprints.html">Odin's Blueprints</a>
+    <a href="blueprints.html">Inspiration Station</a>
     <a href="links.html">Links &amp; Guides</a>
   </div></nav>
   <div class="stripe"></div>
@@ -75,6 +76,19 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
 
 <main class="wrap">
   <div class="col">
+    <section class="card fields">
+      <details id="tips"><summary><b>Before you start</b> (read this once)</summary>
+        <ul class="small" style="margin:10px 0 0;padding-left:20px;display:grid;gap:6px">
+          <li>Turn on the <b>ComfySigns</b> mod and leave its font on the default, <b>Valheim-Norse</b>. Without the mod, sign colors change with the lighting: no glow, too bright in sunlight, dull in shade and blue at night.</li>
+          <li>Other players see your sign in their own ComfySigns font, so it may look a little different for them.</li>
+          <li>Without ComfySigns, sign text is <b>black</b> by default. Sign Studio always sets a color, so everyone sees what you picked.</li>
+          <li>Color codes need the <b>#</b>: <code>&lt;color=#ff0000&gt;</code> works, <code>&lt;color=ff0000&gt;</code> doesn't. Color words like <code>&lt;color=red&gt;</code> don't use one.</li>
+          <li>The Norse font only has capital letters, and some symbols show up as a box if the font doesn't have them.</li>
+          <li>Keep a copy of your sign text in Notepad and save it as a text file. It's easier to edit there and you can reuse it next era.</li>
+        </ul>
+      </details>
+    </section>
+
     <section class="card fields">
       <h2 style="margin:0"><span class="step">1</span>Start from a look</h2>
       <div class="looks" id="looks"></div>
@@ -97,7 +111,26 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
             <button type="button" data-wrap="s"><s>S</s></button>
             <input id="p-size" type="number" min="1" max="200" value="20" aria-label="Size for the highlighted words">
             <button type="button" data-wrap="size">Size</button>
+            <button type="button" data-wrap="sub">x<sub>2</sub></button>
+            <button type="button" data-wrap="sup">x<sup>2</sup></button>
           </div>
+          <p class="small muted" style="margin:0">x<sub>2</sub> and x<sup>2</sup> are subscript and superscript, handy for things like Comfy<sup>TM</sup>.</p>
+        </div>
+      </details>
+      <details id="extras"><summary>Add symbols, trims and spaces</summary>
+        <div class="fields" style="margin-top:10px">
+          <p class="small muted" style="margin:0">Symbols go wherever your cursor is in the text box. Some may show as a box in game if the Norse font doesn't have them.</p>
+          <div class="bar" id="symbar"></div>
+          <p class="small muted" style="margin:6px 0 0">Trims wrap around your whole text.</p>
+          <div class="bar" id="trimbar">
+            <button type="button" data-trim="dots">••• above and below</button>
+            <button type="button" data-trim="hearts">♥ on each side</button>
+            <button type="button" data-trim="stars">★ on each side</button>
+            <button type="button" data-trim="left">← in front</button>
+            <button type="button" data-trim="right">→ after</button>
+          </div>
+          <p class="small muted" style="margin:6px 0 0">Extra space at your cursor, like lining up prices on a shop sign. Bigger number, bigger gap.</p>
+          <div class="bar"><input id="sp-n" type="number" min="0.5" max="50" step="0.5" value="3" aria-label="Space size"><button type="button" id="sp-add">Add space</button></div>
         </div>
       </details>
     </section>
@@ -109,6 +142,9 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
         <button type="button" data-v="one">One color</button>
         <button type="button" data-v="grad">Gradient</button>
       </div>
+      <div class="field"><label for="alpha">See-through (opacity): <span id="alpha-v">100%</span></label>
+        <input id="alpha" type="range" min="10" max="100" step="5" value="100" style="padding:0"></div>
+      <p class="small muted" style="margin:0">Lower opacity makes the text see-through and also lowers the glow.</p>
       <div class="bar" id="one-wrap"><input id="one-col" type="color" value="#ffd27a" aria-label="Sign color"><input id="one-hex" type="text" maxlength="7" style="width:110px" aria-label="Hex code"></div>
       <div class="fields" id="grad-wrap">
         <div class="stops" id="stops"></div>
@@ -131,19 +167,55 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
         <div class="field"><label for="lh">Line spacing</label>
           <select id="lh"><option value="">Normal</option><option value="75%">Tight</option><option value="130%">Roomy</option></select></div>
       </div>
+      <div class="row2">
+        <div class="field"><label for="align">Alignment</label>
+          <select id="align"><option value="">Centered</option><option value="left">Left</option><option value="right">Right</option><option value="justified">Justified (both edges)</option></select></div>
+        <div class="field"><label for="cspace">Letter spacing</label>
+          <input id="cspace" type="number" step="0.5" placeholder="Normal" aria-describedby="cspace-h"></div>
+      </div>
+      <p class="small muted" style="margin:0" id="cspace-h">Letter spacing: 1.5 spreads letters out, -1 squeezes them together.</p>
+      <div class="grid3">
+        <div class="field"><label for="voff">Move up or down</label><input id="voff" type="number" step="1" placeholder="0"></div>
+        <div class="field"><label for="indent">Indent</label><input id="indent" type="number" step="1" placeholder="0"></div>
+        <div class="field"><label for="rot">Tilt letters</label><input id="rot" type="number" step="5" placeholder="0"></div>
+      </div>
+      <p class="small muted" style="margin:0">Move up or down: 5 moves text to the top half, -5 to the bottom. Set a text size too, or it gets tiny. Tilt letters turns each letter: positive tilts left, negative tilts right.</p>
       <div class="checks">
         <label><input type="checkbox" id="st-b"> Bold</label>
         <label><input type="checkbox" id="st-i"> Italic</label>
         <label><input type="checkbox" id="st-u"> Underline</label>
         <label><input type="checkbox" id="st-s"> Strikethrough</label>
         <label><input type="checkbox" id="st-party"> Party mode</label>
+        <label><input type="checkbox" id="st-sc"> Small caps</label>
+        <label><input type="checkbox" id="st-keep"> Keep words on one line</label>
       </div>
+      <p class="small muted" style="margin:0">Small caps makes the first letter of each word bigger, since the Norse font is all capitals. Keep words on one line stops the sign from breaking a line at the spaces.</p>
       <p class="small muted" style="margin:0">Party mode needs ComfySigns, and only shows for players who turned it on.</p>
     </section>
 
     <section class="card fields">
-      <h2 style="margin:0"><span class="step">5</span>Curved sign</h2>
+      <h2 style="margin:0"><span class="step">5</span>Curved or floating sign</h2>
+      <p class="small muted" style="margin:0">Both of these use the Rotation Method: the sign gets turned on its side and every letter sits on its own line. You'll need the <b>Gizmo</b> mod to turn the sign.</p>
       <label class="check"><input type="checkbox" id="curved"> Want a curved (arched) sign?</label>
+      <label class="check"><input type="checkbox" id="floating"> Want floating text (text that sits off the sign)?</label>
+      <div class="sub" id="float-wrap" hidden>
+        <p class="small muted" style="margin:0">Floating text uses the first line of your text. Your colors, opacity and bold/italic carry over. Underline doesn't work with this method.</p>
+        <div class="row2">
+          <div class="field"><label for="f-size">Letter size</label><input id="f-size" type="number" min="1" max="100" step="1" value="8"></div>
+          <div class="field"><label for="f-lh">Space between letters</label><input id="f-lh" type="number" min="0" max="100" step="0.5" value="3.5"></div>
+          <div class="field"><label for="f-h">Move left or right</label><input id="f-h" type="number" step="1" value="0"></div>
+          <div class="field"><label for="f-v">Move up or down</label><input id="f-v" type="number" step="1" value="0"></div>
+        </div>
+        <p class="small muted" style="margin:0">Space between letters: a little under half the letter size looks normal (3.5 for size 8). Move left or right: positive moves it left, negative moves it right. Move up or down: positive moves it up, negative moves it down.</p>
+        <details><summary>How to place floating text in game</summary>
+          <ol class="small" style="margin:10px 0 0;padding-left:20px;display:grid;gap:6px">
+            <li>You need <b>ComfySigns</b> (floating text goes over the 50 character vanilla limit) and the <b>Gizmo</b> mod.</li>
+            <li>Place a sign and use Gizmo to turn it <b>90 degrees to the left around its Z axis</b>, so it stands on its end.</li>
+            <li>Press <b>Copy sign text</b> and paste it into the sign. The letters read left to right even though the sign is turned.</li>
+            <li>Change the move numbers here and paste again until it sits where you want it. Bring patience, it can take a few tries.</li>
+          </ol>
+        </details>
+      </div>
       <div class="sub" id="curve-wrap" hidden>
         <p class="small muted" style="margin:0">Curved signs use the first line of your text, up to 18 letters (spaces count). Your color and bold/italic carry over.</p>
         <div class="grid3">
@@ -156,11 +228,11 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
         <p class="small muted" style="margin:0">Keep the angle curve at 180 or higher. Odd and even letter counts are centered for you.</p>
         <details><summary>How to place a curved sign in game</summary>
           <ol class="small" style="margin:10px 0 0;padding-left:20px;display:grid;gap:6px">
-            <li>You need the <b>ComfySigns</b> mod. Curved text is far over the 50 character vanilla limit.</li>
-            <li>Press <b>Copy sign text</b>, place a sign, and paste the text into it.</li>
-            <li>The letters will stack down one side of the sign. That's expected.</li>
-            <li>Turn the sign on its side, a quarter turn (90°), so the stack of letters runs left to right. With <b>ComfyGizmo</b>, use its roll rotation to tip the sign over. The letters stand up and form an arch.</li>
+            <li>You need the <b>ComfySigns</b> mod (curved text is far over the 50 character vanilla limit) and the <b>Gizmo</b> mod.</li>
+            <li>Place a sign and use Gizmo to turn it <b>90 degrees to the left around its Z axis</b>, so it stands on its end.</li>
+            <li>Press <b>Copy sign text</b> and paste it into the sign. The letters stand up and form an arch.</li>
             <li>If the arch is upside down, turn the sign the other way.</li>
+            <li>Decide on size, color and placement before you fine tune the curve. Changing those after can mean a lot of redoing.</li>
             <li>To tweak it: <b>Angle curve</b> and <b>Degrees per letter</b> change how curved it is, <b>Line height</b> changes the space between letters, and <b>Starting indent</b> slides the whole arch along the sign.</li>
           </ol>
         </details>
@@ -183,7 +255,7 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
       <p style="margin:0">Turn a picture into sign art with Kyris's Comfy Sign Builder. It opens in a new tab.</p>
       <div class="btns"><a class="btnlink" href="https://enjerutantei.github.io/ComfySignBuilder/" target="_blank" rel="noopener">Open the Comfy Sign Builder ↗</a></div>
     </section>
-    <p class="credit" style="margin:0">Picture signs by Kyris. Curved signs use Anathema's Curved Signs Calculator (based on MadMonkeh's table). Thanks to Tanagor for the gradient idea.</p>
+    <p class="credit" style="margin:0">Sign tips and the Rotation Method from MadMonkeh and Tyrils's Comfy Signs guide. Picture signs by Kyris. Curved signs use Anathema's Curved Signs Calculator (based on MadMonkeh's table). Thanks to Tanagor for the gradient idea.</p>
   </div>
 </main>
 <footer class="wrap site">Sign limits: 50 characters on vanilla signs, 999 with the ComfySigns mod. Tags count toward the limit. We count page visits, nothing personal.</footer>
@@ -221,14 +293,16 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
 
   // Everything about the sign lives here, and is saved on this device
   function blank() { return { look: '', text: '', color: 'none', col: '#FFD27A', stops: ['#F5D896', '#C4672B'], fade: 'letters', tag: 'short', size: '', lh: '', b: false, i: false, u: false, s: false, party: false, curved: false,
-    cv: { size: 18, step: 6, R: 300, base: -120, lh: 10 } }; }
+    align: '', cspace: '', voff: '', indent: '', rot: '', sc: false, keep: false, alpha: 100, floating: false,
+    cv: { size: 18, step: 6, R: 300, base: -120, lh: 10 }, fl: { size: 8, lh: 3.5, h: 0, v: 0 } }; }
   var S; try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
   if (!S || !S.cv) { S = blank(); applyLook(LOOKS.filter(function (l) { return l.name === 'Guild gold'; })[0], true); }
+  else { var B0 = blank(); Object.keys(B0).forEach(function (k) { if (S[k] === undefined) S[k] = B0[k]; }); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   function applyLook(L, quiet) {
-    var keepCv = S.cv;
-    S = blank(); S.cv = keepCv || S.cv; S.look = L.name; S.text = L.text; S.color = L.color || 'none';
+    var keepCv = S.cv, keepFl = S.fl;
+    S = blank(); S.cv = keepCv || S.cv; S.fl = keepFl || S.fl; S.look = L.name; S.text = L.text; S.color = L.color || 'none';
     if (L.col) S.col = L.col; if (L.stops) S.stops = L.stops.slice();
     ['b', 'i', 'u', 's', 'party', 'curved'].forEach(function (k) { S[k] = !!L[k]; });
     if (L.size) S.size = String(L.size);
@@ -248,7 +322,16 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     }
     return out;
   }
-  function ctag(c, t) { return (S.tag === 'short' ? '<' + c + '>' : '<color=' + c + '>') + t + '</color>'; }
+  // Color code with opacity added, shortened to 3 digits when it can be (saves characters)
+  function hexOut(c) {
+    c = c.toUpperCase();
+    if (S.alpha < 100) return c + Math.round(S.alpha / 100 * 255).toString(16).padStart(2, '0').toUpperCase();
+    return /^#(.)\1(.)\2(.)\3$/.test(c) ? '#' + c[1] + c[3] + c[5] : c;
+  }
+  function otag(c) { c = hexOut(c); return S.tag === 'short' ? '<' + c + '>' : '<color=' + c + '>'; }
+  function ctag(c, t) { return otag(c) + t + '</color>'; }
+  // White is set on purpose: without ComfySigns, sign text is black unless a color is given
+  function whiteTag() { return S.color === 'none' ? otag('#FFFFFF') : ''; }
 
   // ---------- building the sign text ----------
   // Gradients skip over tags (like <size=20> or <br>) and spaces, so they don't break or waste characters
@@ -274,13 +357,20 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     if (S.party) { o += '<link=party>'; c = '</link>' + c; }
     if (S.size) { o += '<size=' + S.size + '>'; c = '</size>' + c; }
     if (S.lh) { o += '<line-height=' + S.lh + '>'; }
+    if (S.align) o += '<align=' + S.align + '>';
+    if (S.cspace !== '' && Number(S.cspace)) o += '<cspace=' + S.cspace + '>';
+    if (S.voff !== '' && Number(S.voff)) o += '<voffset=' + S.voff + '>';
+    if (S.indent !== '' && Number(S.indent)) o += '<indent=' + S.indent + '>';
+    if (S.rot !== '' && Number(S.rot)) o += '<rotate=' + S.rot + '>';
+    if (S.sc) o += '<smallcaps>';
     ['b', 'i', 'u', 's'].forEach(function (k) { if (S[k]) { o += '<' + k + '>'; c = '</' + k + '>' + c; } });
     return o + inner + c;
   }
   function straight() {
     var raw = S.text.replace(/\r?\n/g, '<br>');
     if (!raw) return '';
-    var colored = S.color === 'one' ? ctag(S.col.toUpperCase(), raw) : S.color === 'grad' ? gradient(raw) : raw;
+    var colored = S.color === 'one' ? otag(S.col) + raw : S.color === 'grad' ? gradient(raw) : whiteTag() + raw;
+    if (S.keep) colored = colored.split(/(<[^>]*>)/).map(function (p) { return p.charAt(0) === '<' ? p : p.replace(/ /g, '<space=1>'); }).join('');
     return styled(colored);
   }
   // Curved (Anathema's calculator). Each letter sits on its own line. For the letter at position p (0 = middle):
@@ -303,10 +393,25 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     ['b', 'i'].forEach(function (k) { if (S[k]) { ob += '<' + k + '>'; cb = '</' + k + '>' + cb; } });
     var out = '<line-height=' + S.cv.lh + '>' + rows.map(function (r, i) {
       if (r.letter === null) return (i === 0 || i === last) ? '' : '<br>';
-      var s = (prevSize === r.size ? '' : '<size=' + r.size + '>') + '<indent=' + r.indent + '><rotate=' + r.rot + '>' + (r.color ? '<' + r.color + '>' : '') + '<br>' + r.letter + (r.color ? '</color>' : '');
+      var s = (prevSize === r.size ? '' : '<size=' + r.size + '>') + '<indent=' + r.indent + '><rotate=' + r.rot + '>' + (r.color ? otag(r.color) : '') + '<br>' + r.letter + (r.color ? '</color>' : '');
       prevSize = r.size; return s;
     }).join('');
-    return ob + out + cb;
+    return ob + whiteTag() + out + cb;
+  }
+  // Floating text (MadMonkeh's Rotation Method): the sign is turned 90 degrees, each letter is its own line,
+  // letters are turned back with rotate=-90, line-height sets the gap, voffset moves it left/right, indent moves it up/down
+  function floatText() { return Array.from(S.text.split(/\r?\n/)[0].replace(/<[^>]*>/g, '')); }
+  function floating() {
+    var t = floatText(), f = S.fl; if (!t.length) return '';
+    var ob = '', cb = '';
+    ['b', 'i'].forEach(function (k) { if (S[k]) { ob += '<' + k + '>'; cb = '</' + k + '>' + cb; } });
+    var head = '<rotate=-90><size=' + f.size + '><line-height=' + f.lh + '>' + (Number(f.h) ? '<voffset=' + f.h + '>' : '') + (Number(f.v) ? '<indent=' + f.v + '>' : '');
+    var cols = S.color === 'grad' ? spread(t.filter(function (c) { return c !== ' '; }).length) : [], j = 0, last = '';
+    var body = t.map(function (c) {
+      if (S.color !== 'grad' || c === ' ') return c;
+      var col = cols[j++]; if (col === last) return c; last = col; return otag(col) + c;
+    }).join('<br>');
+    return ob + head + (S.color === 'one' ? otag(S.col) : whiteTag()) + body + cb;
   }
 
   // ---------- preview: turns sign tags into styled text (close, not exact) ----------
@@ -319,6 +424,14 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
       if (low === 'br') { html += '<br>'; return; }
       if ((m = t.match(/^(?:color=)?["']?(#[0-9a-f]{3,8})["']?$/i))) { html += '<span style="color:' + esc(m[1]) + '">'; open.push('span'); return; }
       if ((m = low.match(/^size=["']?(\d+(?:\.\d+)?)(%|px|em)?["']?$/))) { var v = m[2] === '%' ? m[1] + '%' : m[2] === 'em' ? m[1] + 'em' : Math.min(160, Number(m[1]) * 0.8) + 'px'; html += '<span style="font-size:' + v + '">'; open.push('span'); return; }
+      if ((m = low.match(/^align=(left|right|justified|center)$/))) { html += '<span style="display:block;text-align:' + (m[1] === 'justified' ? 'justify' : m[1]) + '">'; open.push('span'); return; }
+      if ((m = low.match(/^cspace=(-?[\d.]+)$/))) { html += '<span style="letter-spacing:' + (Number(m[1]) * 0.08) + 'em">'; open.push('span'); return; }
+      if ((m = low.match(/^voffset=(-?[\d.]+)$/))) { html += '<span style="position:relative;top:' + (-Number(m[1]) * 3) + 'px">'; open.push('span'); return; }
+      if ((m = low.match(/^indent=(-?[\d.]+)$/))) { html += '<span style="display:inline-block;margin-left:' + (Number(m[1]) * 3) + 'px">'; open.push('span'); return; }
+      if ((m = low.match(/^space=([\d.]+)$/))) { html += '<span style="display:inline-block;width:' + (Number(m[1]) * 6) + 'px"></span>'; return; }
+      if (low === 'smallcaps') { html += '<span style="font-variant:small-caps">'; open.push('span'); return; }
+      if (low === 'sub' || low === 'sup') { html += '<' + low + '>'; open.push(low); return; }
+      if ((m = low.match(/^color=(white|black|red|blue|green|yellow|orange|purple)$/))) { html += '<span style="color:' + m[1] + '">'; open.push('span'); return; }
       if ((m = low.match(/^line-height=["']?(\d+)%["']?$/))) { html += '<span style="display:block;line-height:' + (Number(m[1]) / 100 * 1.2) + '">'; open.push('span'); return; }
       if (['b', 'i', 'u', 's'].indexOf(low) !== -1) { html += '<' + low + '>'; open.push(low); return; }
       if (low === 'link=party') { html += '<span style="background:linear-gradient(90deg,#ff6b6b,#ffd166,#6ee7a8,#60b0ca,#c2a9f5);-webkit-background-clip:text;background-clip:text;color:transparent">'; open.push('span'); return; }
@@ -340,6 +453,18 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
       var x = turn ? (i + 1) * lh : r.indent, y = turn ? -r.indent : (i + 1) * lh;
       return '<text x="' + x + '" y="' + y + '" font-size="' + (r.size * 0.9) + '" fill="' + (r.color || '#ffffff') + '" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + (-r.rot - (turn ? 90 : 0)) + ' ' + x + ' ' + y + ')" style="font-family:Georgia,serif;font-weight:' + (S.b ? 700 : 400) + ';font-style:' + (S.i ? 'italic' : 'normal') + '">' + esc(r.letter) + '</text>';
     }).join('') + '</svg>';
+  }
+  function floatPicture() {
+    var t = floatText(), f = S.fl, cols = S.color === 'grad' ? spread(t.filter(function (c) { return c !== ' '; }).length) : [], j = 0;
+    var k = 3, fs = f.size * k * 0.9, gap = Math.max(fs * 0.55, (f.lh || 0) * k * 1.1);
+    var w = Math.max(320, t.length * gap + 80), cx = w / 2 - (Number(f.h) || 0) * k, cy = 110 - (Number(f.v) || 0) * k;
+    var letters = t.map(function (c, i) {
+      var col = c === ' ' ? '' : S.color === 'one' ? S.col : S.color === 'grad' ? cols[j++] : '#ffffff';
+      var x = cx - (t.length - 1) * gap / 2 + i * gap;
+      return c === ' ' ? '' : '<text x="' + x + '" y="' + cy + '" font-size="' + fs + '" fill="' + col + '" fill-opacity="' + (S.alpha / 100) + '" text-anchor="middle" dominant-baseline="middle" style="font-family:Georgia,serif;font-weight:' + (S.b ? 700 : 400) + ';font-style:' + (S.i ? 'italic' : 'normal') + '">' + esc(c) + '</text>';
+    }).join('');
+    return '<svg class="curve" viewBox="0 0 ' + w + ' 220" role="img" aria-label="Rough preview of floating text">' +
+      '<rect x="' + (w / 2 - 14) + '" y="40" width="28" height="140" rx="3" fill="#8a6a45" stroke="#3d2814" stroke-width="3"/>' + letters + '</svg>';
   }
   function counter(text) {
     var n = text.length;
@@ -363,7 +488,10 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     $('txt').value = S.text; $('one-col').value = S.col.toLowerCase(); $('one-hex').value = S.col.toUpperCase();
     $('g-mode').value = S.fade; $('g-tag').value = S.tag; $('size').value = S.size; $('lh').value = S.lh;
     ['b', 'i', 'u', 's', 'party'].forEach(function (k) { $('st-' + k).checked = S[k]; });
-    $('curved').checked = S.curved;
+    $('curved').checked = S.curved; $('floating').checked = S.floating;
+    $('alpha').value = S.alpha; $('align').value = S.align; $('cspace').value = S.cspace; $('voff').value = S.voff; $('indent').value = S.indent; $('rot').value = S.rot;
+    $('st-sc').checked = S.sc; $('st-keep').checked = S.keep;
+    $('f-size').value = S.fl.size; $('f-lh').value = S.fl.lh; $('f-h').value = S.fl.h; $('f-v').value = S.fl.v;
     $('c-size').value = S.cv.size; $('c-step').value = S.cv.step; $('c-curve').value = S.cv.R; $('c-base').value = S.cv.base; $('c-lh').value = S.cv.lh;
     drawStops();
   }
@@ -372,12 +500,14 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     document.querySelectorAll('#cmode button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === S.color ? 'true' : 'false'); });
     $('one-wrap').hidden = S.color !== 'one'; $('grad-wrap').hidden = S.color !== 'grad';
     $('swatch').innerHTML = spread(24).map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('');
-    $('curve-wrap').hidden = !S.curved; $('turn-wrap').hidden = !S.curved;
-    $('txt-help').textContent = S.curved ? 'Curved signs use the first line, up to 18 letters (' + curveText().length + ' now).' : 'Press Enter for a new line on the sign.';
-    var out = S.curved ? (curveText().length ? curved() : '') : straight();
+    $('curve-wrap').hidden = !S.curved; $('turn-wrap').hidden = !S.curved; $('float-wrap').hidden = !S.floating;
+    $('alpha-v').textContent = S.alpha + '%';
+    $('sign').classList.toggle('sky', !!S.floating);
+    $('txt-help').textContent = S.curved ? 'Curved signs use the first line, up to 18 letters (' + curveText().length + ' now).' : S.floating ? 'Floating text uses the first line of your text.' : 'Press Enter for a new line on the sign.';
+    var out = S.curved ? (curveText().length ? curved() : '') : S.floating ? floating() : straight();
     $('out').textContent = out || ' ';
-    $('prev').innerHTML = !out ? '<span style="opacity:.5">Your sign text shows here</span>' : S.curved ? curvePicture() : render(out);
-    $('prev-note').textContent = S.curved ? 'A rough look at where each letter lands. Check it on a sign in game.' : 'A close look, not exact. Check it on a sign in game.';
+    $('prev').innerHTML = !out ? '<span style="opacity:.5">Your sign text shows here</span>' : S.curved ? curvePicture() : S.floating ? floatPicture() : render(out);
+    $('prev-note').textContent = S.curved ? 'A rough look at where each letter lands. Check it on a sign in game.' : S.floating ? 'A rough look at where the text floats next to the turned sign (the brown bar). Check it in game.' : 'A close look, not exact. Check it on a sign in game.';
     counter(out);
     save();
   }
@@ -416,7 +546,37 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
   $('size').addEventListener('change', function () { S.size = this.value; edited(); draw(); });
   $('lh').addEventListener('change', function () { S.lh = this.value; draw(); });
   ['b', 'i', 'u', 's', 'party'].forEach(function (k) { $('st-' + k).addEventListener('change', function () { S[k] = this.checked; edited(); draw(); }); });
-  $('curved').addEventListener('change', function () { S.curved = this.checked; draw(); });
+  $('curved').addEventListener('change', function () { S.curved = this.checked; if (S.curved) { S.floating = false; $('floating').checked = false; } draw(); });
+  $('floating').addEventListener('change', function () { S.floating = this.checked; if (S.floating) { S.curved = false; $('curved').checked = false; } draw(); });
+  [['f-size', 'size'], ['f-lh', 'lh'], ['f-h', 'h'], ['f-v', 'v']].forEach(function (f) {
+    $(f[0]).addEventListener('input', function () { var v = Number(this.value); if (this.value !== '' && !isNaN(v)) { S.fl[f[1]] = v; draw(); } });
+  });
+  $('alpha').addEventListener('input', function () { S.alpha = Number(this.value); edited(); draw(); });
+  $('align').addEventListener('change', function () { S.align = this.value; edited(); draw(); });
+  ['cspace', 'voff', 'indent', 'rot'].forEach(function (k) { $(k).addEventListener('input', function () { S[k] = this.value.trim(); edited(); draw(); }); });
+  $('st-sc').addEventListener('change', function () { S.sc = this.checked; edited(); draw(); });
+  $('st-keep').addEventListener('change', function () { S.keep = this.checked; draw(); });
+  // symbols, trims and spaces
+  var SYMS = ['♥', '★', '☆', '♪', '♫', '•', '◆', '✦', '←', '→', '↑', '↓', '☀', '✿'];
+  $('symbar').innerHTML = SYMS.map(function (c) { return '<button type="button" data-sym="' + c + '">' + c + '</button>'; }).join('');
+  function insertAtCursor(t) {
+    var ta = $('txt'), a = ta.selectionStart || 0, z = ta.selectionEnd || 0;
+    ta.value = ta.value.slice(0, a) + t + ta.value.slice(z); ta.focus(); ta.selectionStart = ta.selectionEnd = a + t.length;
+    S.text = ta.value; draw();
+  }
+  $('symbar').addEventListener('click', function (e) { var b = e.target.closest('[data-sym]'); if (b) insertAtCursor(b.dataset.sym); });
+  $('sp-add').addEventListener('click', function () { insertAtCursor('<space=' + (Number($('sp-n').value) || 3) + '>'); });
+  $('trimbar').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-trim]'); if (!b) return;
+    if (!S.text.trim()) { toast('Type your text first'); return; }
+    var lines = S.text.split(/\r?\n/), k = b.dataset.trim;
+    if (k === 'dots') lines = ['•••••••••'].concat(lines, ['•••••••••']);
+    else if (k === 'hearts') lines = lines.map(function (l) { return l.trim() ? '♥ ' + l + ' ♥' : l; });
+    else if (k === 'stars') lines = lines.map(function (l) { return l.trim() ? '★ ' + l + ' ★' : l; });
+    else if (k === 'left') lines = lines.map(function (l) { return l.trim() ? '← ' + l : l; });
+    else if (k === 'right') lines = lines.map(function (l) { return l.trim() ? l + ' →' : l; });
+    S.text = lines.join('\n'); $('txt').value = S.text; edited(); draw();
+  });
   [['c-size', 'size'], ['c-step', 'step'], ['c-curve', 'R'], ['c-base', 'base'], ['c-lh', 'lh']].forEach(function (f) {
     $(f[0]).addEventListener('input', function () { var v = Number(this.value); if (this.value !== '' && !isNaN(v)) { S.cv[f[1]] = v; draw(); } });
   });
