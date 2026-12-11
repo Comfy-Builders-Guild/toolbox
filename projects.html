@@ -502,13 +502,14 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
     x.mt = x.c === 'Plants' ? '' : (MAT_OF[top] || 'Other');
     if (x.mt) MAT_COUNT[x.mt] = (MAT_COUNT[x.mt] || 0) + 1;
   });
-  PTYPES = PTYPES.filter(function (t) { return DATA.pieces.some(function (x) { return x.t === t; }); });
+  PTYPES = PTYPES.filter(function (t) { return DATA.pieces.some(function (x) { return x.t === t; }); }).sort(az);   // A to Z
   var MATS = Object.keys(MAT_COUNT).filter(function (m) { return m !== 'Other'; }).sort(az);
   if (MAT_COUNT.Other) MATS.push('Other');
   var FAVK = 'buildersToolbox.favPieces', FAVS = {};
   try { (JSON.parse(localStorage.getItem(FAVK) || '[]') || []).forEach(function (id) { FAVS[id] = true; }); } catch (e) {}
   function saveFavs() { try { localStorage.setItem(FAVK, JSON.stringify(Object.keys(FAVS))); } catch (e) {} }
-  var GROUPS = { bed: 'Bed', chair: 'Seat', table: 'Table', fire: 'Fire', banner: 'Banner', carpet: 'Rug' };
+  var GROUPS = { bed: 'Bed', chair: 'Seat', table: 'Table', fire: 'Fire', banner: 'Banner or curtain', carpet: 'Rug', lantern: 'Lantern', leisure: 'Hot tub or barber',
+    display: 'Armor or item stand', decor: 'Pot or skeleton', garland: 'Garland' };
   function itemName(i) { return DATA.items[i] || i; }
   var ALIAS = { 'Fire pit': 'campfire', 'Stool': 'chair seat', 'Hot tub': 'bathtub' };   // extra search words
   function piecesOf(p) { return p.pieces || (p.pieces = {}); }
