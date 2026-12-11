@@ -42,7 +42,8 @@ textarea.txt { min-height: 110px; font-family: var(--f-mono); font-size: 14px; }
 .card.folded > :not(h2) { display: none !important; }
 .foldbtn { margin-left: auto; padding: 2px 9px; font-size: 13px; line-height: 1.4; border-radius: 6px; font-family: var(--f-body); letter-spacing: 0; text-transform: none; }
 h2.foldable { display: flex; align-items: center; gap: 6px; }
-.sign .face { color: #fff; font-family: "Norse", "Averia Serif Libre", Georgia, serif; font-size: 26px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; text-shadow: 0 1px 2px rgba(0,0,0,.6); width: 100%; }
+.sign .face { color: #fff; font-family: "Norse", "Averia Serif Libre", Georgia, serif; font-size: 26px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; text-shadow: 0 1px 2px rgba(0,0,0,.6); width: 100%; text-transform: uppercase; }   /* the Norse font is all capitals */
+.sign .face .sc { text-transform: none; font-variant: small-caps; }   /* <smallcaps>: capitals you type stay full size, the rest show as smaller capitals */
 .count { display: flex; flex-wrap: wrap; gap: 8px; }
 .count span { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: var(--chip); }
 .count .ok { color: var(--ok); } .count .bad { color: var(--stop); }
@@ -111,7 +112,7 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
 
     <section class="card fields">
       <h2 style="margin:0"><span class="step">2</span>Your text</h2>
-      <textarea id="txt" class="txt" spellcheck="false" placeholder="Welcome to the Drafting Table" aria-label="Sign text"></textarea>
+      <textarea id="txt" class="txt" spellcheck="false" placeholder="Builders Guild" aria-label="Sign text"></textarea>
       <p class="small muted" style="margin:0" id="txt-help">Press Enter for a new line on the sign.</p>
       <details id="part"><summary>Style just part of the text</summary>
         <div class="fields" style="margin-top:10px">
@@ -211,7 +212,7 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
         <label><input type="checkbox" id="st-sc"> Small caps</label>
         <label><input type="checkbox" id="st-keep"> Keep words on one line</label>
       </div>
-      <p class="small muted" style="margin:0">Small caps makes the first letter of each word bigger, since the Norse font is all capitals. Keep words on one line stops the sign from breaking a line at the spaces.</p>
+      <p class="small muted" style="margin:0">Valheim signs show every letter as a capital. With Small caps on, any letter you type as a capital stays full size and the rest show as smaller capitals, so type it like a normal sentence (Welcome Home). Keep words on one line stops the sign from breaking a line at the spaces.</p>
       <p class="small muted" style="margin:0">Party mode needs ComfySigns, and only shows for players who turned it on.</p>
     </section>
 
@@ -460,7 +461,7 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
       if ((m = low.match(/^voffset=(-?[\d.]+)$/))) { html += '<span style="position:relative;top:' + (-Number(m[1]) * 3) + 'px">'; open.push('span'); return; }
       if ((m = low.match(/^indent=(-?[\d.]+)$/))) { html += '<span style="display:inline-block;margin-left:' + (Number(m[1]) * 3) + 'px">'; open.push('span'); return; }
       if ((m = low.match(/^space=([\d.]+)$/))) { html += '<span style="display:inline-block;width:' + (Number(m[1]) * 6) + 'px"></span>'; return; }
-      if (low === 'smallcaps') { html += '<span style="font-variant:small-caps">'; open.push('span'); return; }
+      if (low === 'smallcaps') { html += '<span class="sc">'; open.push('span'); return; }
       if (low === 'sub' || low === 'sup') { html += '<' + low + '>'; open.push(low); return; }
       if ((m = low.match(/^color=(white|black|red|blue|green|yellow|orange|purple)$/))) { html += '<span style="color:' + m[1] + '">'; open.push('span'); return; }
       if ((m = low.match(/^line-height=["']?(\d+)%["']?$/))) { html += '<span style="display:block;line-height:' + (Number(m[1]) / 100 * 1.2) + '">'; open.push('span'); return; }
@@ -470,6 +471,10 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     });
     for (var k = open.length - 1; k >= 0; k--) html += '</' + open[k] + '>';
     return html;
+  }
+  function capLetter(c, fs) {   // the Norse font is all capitals; with Small caps on, letters typed lowercase show as smaller capitals
+    var small = S.sc && c !== c.toUpperCase();
+    return { t: c.toUpperCase(), fs: small ? fs * 0.75 : fs };
   }
   function curvePicture() {
     var rows = curveRows(), lh = S.cv.lh, used = rows.filter(function (r) { return r.letter !== null; });
@@ -482,7 +487,7 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     return '<svg class="curve" viewBox="' + box + '" role="img" aria-label="Rough preview of the curved letters">' + rows.map(function (r, i) {
       if (r.letter === null || r.letter === ' ') return '';
       var x = turn ? (i + 1) * lh : r.indent, y = turn ? -r.indent : (i + 1) * lh;
-      return '<text x="' + x + '" y="' + y + '" font-size="' + (r.size * 0.9) + '" fill="' + (r.color || '#ffffff') + '" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + (-r.rot - (turn ? 90 : 0)) + ' ' + x + ' ' + y + ')" style="font-family:Georgia,serif;font-weight:' + (S.b ? 700 : 400) + ';font-style:' + (S.i ? 'italic' : 'normal') + '">' + esc(r.letter) + '</text>';
+      return '<text x="' + x + '" y="' + y + '" font-size="' + capLetter(r.letter, r.size * 0.9).fs + '" fill="' + (r.color || '#ffffff') + '" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + (-r.rot - (turn ? 90 : 0)) + ' ' + x + ' ' + y + ')" style="font-family:Georgia,serif;font-weight:' + (S.b ? 700 : 400) + ';font-style:' + (S.i ? 'italic' : 'normal') + '">' + esc(capLetter(r.letter).t) + '</text>';
     }).join('') + '</svg>';
   }
   function floatPicture() {
@@ -492,7 +497,7 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     var letters = t.map(function (c, i) {
       var col = c === ' ' ? '' : S.color === 'one' ? S.col : S.color === 'grad' ? cols[j++] : '#ffffff';
       var x = cx - (t.length - 1) * gap / 2 + i * gap;
-      return c === ' ' ? '' : '<text x="' + x + '" y="' + cy + '" font-size="' + fs + '" fill="' + col + '" fill-opacity="' + (S.alpha / 100) + '" text-anchor="middle" dominant-baseline="middle" style="font-family:Georgia,serif;font-weight:' + (S.b ? 700 : 400) + ';font-style:' + (S.i ? 'italic' : 'normal') + '">' + esc(c) + '</text>';
+      return c === ' ' ? '' : '<text x="' + x + '" y="' + cy + '" font-size="' + capLetter(c, fs).fs + '" fill="' + col + '" fill-opacity="' + (S.alpha / 100) + '" text-anchor="middle" dominant-baseline="middle" style="font-family:Georgia,serif;font-weight:' + (S.b ? 700 : 400) + ';font-style:' + (S.i ? 'italic' : 'normal') + '">' + esc(capLetter(c).t) + '</text>';
     }).join('');
     return '<svg class="curve" viewBox="0 0 ' + w + ' 220" role="img" aria-label="Rough preview of floating text">' +
       '<rect x="' + (w / 2 - 14) + '" y="40" width="28" height="140" rx="3" fill="#8a6a45" stroke="#3d2814" stroke-width="3"/>' + letters + '</svg>';
@@ -544,7 +549,7 @@ svg.curve { width: 100%; height: auto; display: block; max-height: 320px; }
     $('txt-help').textContent = S.curved ? 'Curved signs use the first line, up to 18 letters (' + curveText().length + ' now).' : S.floating ? 'Floating text uses the first line of your text.' : 'Press Enter for a new line on the sign.';
     var out = S.curved ? (curveText().length ? curved() : '') : S.floating ? floating() : straight();
     $('out').textContent = out || ' ';
-    $('prev').innerHTML = !out ? '<span style="opacity:.5">Your sign text shows here</span>' : S.curved ? curvePicture() : S.floating ? floatPicture() : render(out);
+    $('prev').innerHTML = !out ? '<span style="opacity:.5">Builders Guild</span>' : S.curved ? curvePicture() : S.floating ? floatPicture() : render(out);
     $('prev-note').textContent = S.curved ? 'A rough look at where each letter lands. Check it on a sign in game.' : S.floating ? 'A rough look at where the text floats next to the turned sign (the brown bar). Check it in game.' : 'A close look, not exact. Check it on a sign in game.';
     counter(out);
     save();

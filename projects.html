@@ -493,7 +493,7 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
   ];
   var PTYPES = ['Floors', 'Walls', 'Roofs', 'Beams & poles', 'Arches', 'Blocks & trim', 'Stairs & ladders', 'Doors & gates', 'Windows', 'Fences & railings',
     'Furniture', 'Storage', 'Decor', 'Lights & fire', 'Crafting stations', 'Defense', 'Transport', 'Stacks & piles', 'Farming', 'Plants', 'Misc', 'Other'];
-  var MAT_OF = { Wood: 'Wood', FineWood: 'Fine wood', RoundLog: 'Core wood', ElderBark: 'Ancient bark', YggdrasilWood: 'Yggdrasil wood', Blackwood: 'Ashwood',
+  var MAT_OF = { Wood: 'Wood', FineWood: 'Fine wood', RoundLog: 'Corewood', ElderBark: 'Ancient bark', YggdrasilWood: 'Yggdrasil wood', Blackwood: 'Ashwood',
     Frostwood: 'Timberwood', Stone: 'Stone', StoneRock: 'Stone', Grausten: 'Grausten', BlackMarble: 'Black marble', Iron: 'Iron', IronNails: 'Iron', Ironpit: 'Iron',
     Copper: 'Copper', Bronze: 'Bronze', BronzeNails: 'Bronze', Tin: 'Tin', Silver: 'Silver', BlackMetal: 'Black metal', FlametalNew: 'Flametal', Flametal: 'Flametal', BoneFragments: 'Bone',
     Crystal: 'Crystal', LeatherScraps: 'Hide & leather', DeerHide: 'Hide & leather', WolfPelt: 'Hide & leather', LoxPelt: 'Hide & leather', ScaleHide: 'Hide & leather',
@@ -557,7 +557,8 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
     var hits = DATA.pieces.filter(function (x) {
       if (typ && x.t !== typ) return false; if (mat && x.mt !== mat) return false; if (src && x.src !== src) return false; if (favOnly && !FAVS[x.id]) return false;
       var hay = (x.n + ' ' + x.c + ' ' + x.t + ' ' + x.mt + ' ' + x.src + ' ' + (ALIAS[x.n] || '')).toLowerCase();
-      return words.every(function (w) { return hay.indexOf(w) !== -1; });
+      // spaces don't matter: "core wood" finds Corewood, "fine wood" finds Finewood
+      return words.every(function (w) { return hay.indexOf(w) !== -1; }) || hay.replace(/\s+/g, '').indexOf(q.replace(/\s+/g, '')) !== -1;
     });
     // best matches first: exact name, then names that start with the search, then the rest (A to Z within each)
     var rank = function (x) { var n = x.n.toLowerCase(); return !q ? 3 : n === q ? 0 : n.indexOf(q) === 0 ? 1 : (' ' + n).indexOf(' ' + words[0]) !== -1 ? 2 : 3; };
