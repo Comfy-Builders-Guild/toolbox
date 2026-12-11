@@ -63,6 +63,11 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
 @media (max-width: 560px) { .pick { grid-template-columns: 1fr 1fr; } }
 #pc-fav { white-space: nowrap; }
 #pc-fav[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.tpl { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; margin-top: 10px; }
+@media (max-width: 560px) { .tpl { grid-template-columns: 1fr 1fr; } .tpl select { grid-column: 1 / -1; } }
+.tpl button:disabled { opacity: .45; cursor: default; }
+.tplmore { margin-top: 8px; font-size: 14px; }
+.tplmore .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; }
 .rescount { font-size: 12px; color: var(--soft); margin: 8px 0 0; }
 .res { display: grid; gap: 4px; margin-top: 6px; max-height: 320px; overflow-y: auto; }
 .pres { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
@@ -456,6 +461,7 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
       d.projects.forEach(function (p) { if (!have[p.id]) S.projects.push(p); });
       var hs = {}; S.sessions.forEach(function (s) { hs[s.id] = true; });
       var added = 0; d.sessions.forEach(function (s) { if (!hs[s.id]) { S.sessions.push(s); added++; } });
+      (Array.isArray(d.templates) ? d.templates : []).forEach(function (t) { var c = cleanTpl(t); if (c && !tplByName(c.name)) myTpls().push(c); });
       save(); render(); $('b-panel').hidden = true; toast('Restored. ' + added + ' session' + (added === 1 ? '' : 's') + ' added.');
     } catch (e) { toast('That doesn\'t look like a toolbox backup.'); }
   }
@@ -507,6 +513,36 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
   if (MAT_COUNT.Other) MATS.push('Other');
   var FAVK = 'buildersToolbox.favPieces', FAVS = {};
   try { (JSON.parse(localStorage.getItem(FAVK) || '[]') || []).forEach(function (id) { FAVS[id] = true; }); } catch (e) {}
+  // ---------- templates: saved piece lists you can add to any project ----------
+  // Starter templates ship with the site. Builders' own templates live in S.templates (so Export/Import includes them).
+  var STARTERS = [
+    { name: 'Max comfort (starter)', starter: true, pieces: { piece_bed02: 1, piece_throne01: 1, piece_table_round: 1, hearth: 1, piece_cloth_hanging_door: 1, rug_fur: 1,
+      piece_bathtub: 1, piece_Lavalantern: 1, piece_pot1: 1, ArmorStand: 1, piece_CelebrationGarland: 1 } }
+  ];
+  function myTpls() { return S.templates || (S.templates = []); }
+  function allTpls() { return STARTERS.concat(myTpls().slice().sort(function (a, b) { return az(a.name, b.name); })); }
+  function tplByName(n) { n = String(n || '').trim().toLowerCase(); return allTpls().find(function (t) { return t.name.toLowerCase() === n; }); }
+  function cleanTpl(t) {   // keep only real pieces and sane counts
+    if (!t || typeof t.name !== 'string' || !t.pieces || typeof t.pieces !== 'object') return null;
+    var name = t.name.trim().slice(0, 60), pcs = {}, n = 0;
+    Object.keys(t.pieces).forEach(function (id) { var q = Math.floor(Number(t.pieces[id])); if (BYID[id] && q > 0 && q < 100000) { pcs[id] = q; n++; } });
+    return name && n ? { name: name, pieces: pcs } : null;
+  }
+  function tplCode(t) { return 'CBT1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ n: t.name, p: t.pieces })))); }
+  function tplFromCode(code) {
+    try { var o = JSON.parse(decodeURIComponent(escape(atob(String(code).trim().replace(/^CBT1:/, ''))))); return cleanTpl({ name: o.n, pieces: o.p }); } catch (e) { return null; }
+  }
+  function tplOptions(keep) {
+    return '<option value="">Pick a template</option>' + allTpls().map(function (t) {
+      var n = Object.keys(t.pieces).length;
+      return '<option' + (t.name === keep ? ' selected' : '') + ' value="' + esc(t.name) + '">' + esc(t.name) + ' (' + n + (n === 1 ? ' piece' : ' pieces') + ')</option>';
+    }).join('');
+  }
+  function drawTpls(keep) { var el = $('tp-sel'); if (el) el.innerHTML = tplOptions(keep === undefined ? el.value : keep); tplButtons(); }
+  function tplButtons() {
+    var t = tplByName(($('tp-sel') || {}).value); if (!$('tp-del')) return;
+    $('tp-add').disabled = $('tp-copy').disabled = !t; $('tp-del').disabled = !t || !!t.starter;
+  }
   function saveFavs() { try { localStorage.setItem(FAVK, JSON.stringify(Object.keys(FAVS))); } catch (e) {} }
   var GROUPS = { bed: 'Bed', chair: 'Seat', table: 'Table', fire: 'Fire', banner: 'Banner or curtain', carpet: 'Rug', lantern: 'Lantern', leisure: 'Hot tub or barber',
     display: 'Armor or item stand', decor: 'Pot or skeleton', garland: 'Garland' };
@@ -591,6 +627,7 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
   $('detail').addEventListener('change', function (e) {
     var p = proj(sel); if (!p) return;
     if (e.target.id === 'pc-type' || e.target.id === 'pc-mat' || e.target.id === 'pc-src') { drawResults(); return; }
+    if (e.target.id === 'tp-sel') { tplButtons(); return; }
     var id = e.target.dataset && e.target.dataset.qty; if (!id) return;
     var q = Math.max(0, Math.floor(Number(e.target.value) || 0));
     if (q) piecesOf(p)[id] = q; else delete piecesOf(p)[id];
@@ -599,6 +636,33 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
   $('detail').addEventListener('click', function (e) {
     var p = proj(sel); if (!p) return;
     var b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'tp-add') {
+      var t = tplByName($('tp-sel').value); if (!t) return; var P0 = piecesOf(p);
+      Object.keys(t.pieces).forEach(function (id) { if (BYID[id]) P0[id] = (P0[id] || 0) + t.pieces[id]; });
+      save(); drawPieces(p); toast(t.name + ' added'); return;
+    }
+    if (b.id === 'tp-copy') { var t2 = tplByName($('tp-sel').value); if (t2) copy(tplCode(t2), 'Template code copied. Paste it in Discord to share.'); return; }
+    if (b.id === 'tp-del') {
+      var t3 = tplByName($('tp-sel').value); if (!t3 || t3.starter) return;
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; return; }
+      S.templates = myTpls().filter(function (x) { return x !== t3; }); save(); drawTpls(''); b.textContent = 'Delete'; delete b.dataset.sure; toast('Template deleted'); return;
+    }
+    if (b.id === 'tp-save') {
+      var nm = $('tp-name').value.trim(), cur = cleanTpl({ name: nm, pieces: piecesOf(p) });
+      if (!nm) { toast('Give the template a name first'); $('tp-name').focus(); return; }
+      if (!cur) { toast('Add some pieces to this project first'); return; }
+      var old = tplByName(nm);
+      if (old && old.starter) { toast('That name is taken by a starter template. Pick another name.'); return; }
+      if (old && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to replace it'; return; }
+      if (old) S.templates = myTpls().filter(function (x) { return x !== old; });
+      myTpls().push(cur); save(); drawTpls(cur.name); $('tp-name').value = ''; b.textContent = 'Save'; delete b.dataset.sure; toast('Saved "' + cur.name + '"'); return;
+    }
+    if (b.id === 'tp-paste') {
+      var tc = tplFromCode($('tp-code').value);
+      if (!tc) { toast('That doesn\'t look like a template code'); return; }
+      var base = tc.name, k = 2; while (tplByName(tc.name)) tc.name = base + ' ' + k++;
+      myTpls().push(tc); save(); drawTpls(tc.name); $('tp-code').value = ''; toast('Added "' + tc.name + '". Press Add to project to use it.'); return;
+    }
     if (b.dataset.fav) { if (FAVS[b.dataset.fav]) delete FAVS[b.dataset.fav]; else FAVS[b.dataset.fav] = true; saveFavs(); drawResults(); return; }
     if (b.id === 'pc-fav') { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); drawResults(); return; }
     if (b.dataset.add) { var P = piecesOf(p); P[b.dataset.add] = (P[b.dataset.add] || 0) + 1; save(); drawPieces(p); toast(BYID[b.dataset.add].n + ': ' + P[b.dataset.add]); }
@@ -701,6 +765,13 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
         '<select id="pc-mat" aria-label="Material"><option value="">All materials</option>' + MATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>' +
         '<select id="pc-src" aria-label="Source"><option value="">Vanilla and mods</option><option>Plant Things</option><option>Pottery Barn</option><option>Pottery Barn Creative</option><option>Vanilla</option></select>' +
         '<button type="button" id="pc-fav" class="ghost" aria-pressed="false">★ Favorites</button></div>' +
+        '<div class="tpl"><select id="tp-sel" aria-label="Templates">' + tplOptions('') + '</select>' +
+        '<button type="button" id="tp-add" class="primary" disabled>Add to project</button><button type="button" id="tp-copy" disabled>Copy code</button>' +
+        '<button type="button" id="tp-del" class="ghost danger" disabled>Delete</button></div>' +
+        '<details class="tplmore"><summary>Save or paste a template</summary>' +
+        '<div class="bar"><input id="tp-name" type="text" maxlength="60" placeholder="Name, like GD spawner" aria-label="Template name"><button type="button" id="tp-save">Save</button></div>' +
+        '<p class="small muted" style="margin:4px 0 0">Saves the pieces and counts in this project as a template.</p>' +
+        '<div class="bar"><input id="tp-code" type="text" placeholder="Paste a template code" aria-label="Template code" autocomplete="off"><button type="button" id="tp-paste">Add it</button></div></details>' +
         '<p class="rescount" id="pc-count"></p><div id="pc-res" class="res"></div><div id="pc-list" style="margin-top:12px"></div><div id="pc-tot"></div></section>';
       html += '<section class="card" id="ins" data-fold="ins"></section><section class="card" id="cmf" data-fold="cmf"></section>';
       html += '</div>';
