@@ -58,12 +58,19 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
 .slot p { margin: 6px 0 0; color: var(--soft); font-size: 14px; }
 .meter { height: 10px; border-radius: 999px; background: var(--code); border: 1px solid var(--line); overflow: hidden; margin-top: 10px; }
 .meter i { display: block; height: 100%; width: 0; background: var(--frost); }
-.pick { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
-@media (max-width: 560px) { .pick { grid-template-columns: 1fr 1fr; } .pick #pc-q { grid-column: 1 / -1; } }
-.res { display: grid; gap: 4px; margin-top: 8px; max-height: 280px; overflow-y: auto; }
-.res button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; text-align: left; font-weight: 600; padding: 7px 10px; background: var(--code); }
-.res button span { color: var(--soft); font-weight: 500; font-size: 12px; }
-.res button small { grid-column: 1 / -1; color: var(--soft); font-weight: 500; font-size: 12px; }
+.pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px; }
+.pick #pc-q { grid-column: 1 / -1; }
+@media (max-width: 560px) { .pick { grid-template-columns: 1fr 1fr; } }
+#pc-fav { white-space: nowrap; }
+#pc-fav[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.rescount { font-size: 12px; color: var(--soft); margin: 8px 0 0; }
+.res { display: grid; gap: 4px; margin-top: 6px; max-height: 320px; overflow-y: auto; }
+.pres { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+.res button[data-add] { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; text-align: left; font-weight: 600; padding: 7px 10px; background: var(--code); }
+.res button[data-add] span { color: var(--soft); font-weight: 500; font-size: 12px; }
+.res button[data-add] small { grid-column: 1 / -1; color: var(--soft); font-weight: 500; font-size: 12px; }
+.res .star { padding: 0 12px; font-size: 18px; line-height: 1; background: var(--code); color: var(--soft); }
+.res .star[aria-pressed="true"] { color: var(--teal); }
 .prow { display: grid; grid-template-columns: minmax(0, 1fr) 76px auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .prow:first-child { border-top: 0; }
 .prow input { padding: 5px 8px; text-align: center; font-variant-numeric: tabular-nums; }
@@ -456,7 +463,51 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
   // ---------- materials, instances, comfort ----------
   var DATA = window.TB_DATA || { pieces: [], items: {} };
   var BYID = {}; DATA.pieces.forEach(function (x) { BYID[x.id] = x; });
-  var CATS = []; DATA.pieces.forEach(function (x) { if (CATS.indexOf(x.c) === -1) CATS.push(x.c); }); CATS.sort(az);
+  // Category (what kind of piece) and Material (what it's mostly made of), worked out from the name and recipe (Dec 10)
+  var TYPE_BY_TAB = { Plants: 'Plants', Crafting: 'Crafting stations', Storage: 'Storage', Furniture: 'Furniture', Decor: 'Decor', 'Fire & light': 'Lights & fire', Cultivator: 'Farming' };
+  var TYPE_RULES = [
+    ['Misc', /cartography|\bward\b|obliterator|t\.w\.i\.g|crane/i],
+    ['Transport', /\b(portal|cart|boat|raft|karve|longship|drakkar)\b/i],
+    ['Defense', /stake|palisade|ballista|trap\b|spikes?\b|defen|turret|catapult|shield generator/i],
+    ['Doors & gates', /door|\bgate|portcullis|drawbridge/i],
+    ['Windows', /window|shutter/i],
+    ['Stairs & ladders', /stair|ladder|\bsteps?\b/i],
+    ['Fences & railings', /fence|railing|\brail\b|balustrade/i],
+    ['Stacks & piles', /stack|pile\b|obsidianpile/i],
+    ['Lights & fire', /brazier|torch|lantern|demister|pyre|fey lights|candle|sconce/i],
+    ['Storage', /chest|crate|barrel|shelf/i],
+    ['Furniture', /\bbed\b|chair|stool|\btable\b|divider|bench|throne/i],
+    ['Decor', /banner|curtain|drapes|adornment|statue|\bhead\b|skull|garland|wreath|mistletoe|\bsign\b|grave|corpse|skeleton|totemholder|bell|crystal broken|creep prop|root\d|strawpile|hooknchain|mysterious rock|loose stone|\bpot\b/i],
+    ['Blocks & trim', /1x1x1|2x1x1|2x2x2|plinth|cornice|spire|slope|block|enforced|metalbar/i],
+    ['Arches', /arch/i],
+    ['Walls', /wall/i],
+    ['Roofs', /roof|shingle|\btop\b/i],
+    ['Floors', /floor|platform|\btile|deck/i],
+    ['Beams & poles', /beam|pole|pillar|column|post\b|post\d|support|strut|\blog\b/i]
+  ];
+  var PTYPES = ['Floors', 'Walls', 'Roofs', 'Beams & poles', 'Arches', 'Blocks & trim', 'Stairs & ladders', 'Doors & gates', 'Windows', 'Fences & railings',
+    'Furniture', 'Storage', 'Decor', 'Lights & fire', 'Crafting stations', 'Defense', 'Transport', 'Stacks & piles', 'Farming', 'Plants', 'Misc', 'Other'];
+  var MAT_OF = { Wood: 'Wood', FineWood: 'Fine wood', RoundLog: 'Core wood', ElderBark: 'Ancient bark', YggdrasilWood: 'Yggdrasil wood', Blackwood: 'Ashwood',
+    Frostwood: 'Timberwood', Stone: 'Stone', StoneRock: 'Stone', Grausten: 'Grausten', BlackMarble: 'Black marble', Iron: 'Iron', IronNails: 'Iron', Ironpit: 'Iron',
+    Copper: 'Copper', Bronze: 'Bronze', BronzeNails: 'Bronze', Tin: 'Tin', Silver: 'Silver', BlackMetal: 'Black metal', FlametalNew: 'Flametal', Flametal: 'Flametal', BoneFragments: 'Bone',
+    Crystal: 'Crystal', LeatherScraps: 'Hide & leather', DeerHide: 'Hide & leather', WolfPelt: 'Hide & leather', LoxPelt: 'Hide & leather', ScaleHide: 'Hide & leather',
+    AskHide: 'Hide & leather', MooseHide: 'Hide & leather', SealHide: 'Hide & leather', BjornPaw: 'Hide & leather', JuteRed: 'Jute', JuteBlue: 'Jute', Pot_Shard_Green: 'Pottery' };
+  var MAT_COUNT = {};
+  DATA.pieces.forEach(function (x) {
+    // a few names come through as raw game text ("$piece_obsidianpile"): tidy them
+    if (/^\$piece_/.test(x.n)) x.n = x.n.replace(/^\$piece_/, '').replace(/_/g, ' ').replace(/archedwall/, 'arched wall').replace(/obsidianpile/, 'obsidian pile')
+      .replace(/ancientmetalstack/, 'ancient metal stack').replace(/^./, function (c) { return c.toUpperCase(); });
+    x.t = TYPE_BY_TAB[x.c] || (TYPE_RULES.find(function (r) { return r[1].test(x.n); }) || ['Other'])[0];
+    var top = null, most = -1; Object.keys(x.m).forEach(function (k) { if (x.m[k] > most) { most = x.m[k]; top = k; } });
+    x.mt = x.c === 'Plants' ? '' : (MAT_OF[top] || 'Other');
+    if (x.mt) MAT_COUNT[x.mt] = (MAT_COUNT[x.mt] || 0) + 1;
+  });
+  PTYPES = PTYPES.filter(function (t) { return DATA.pieces.some(function (x) { return x.t === t; }); });
+  var MATS = Object.keys(MAT_COUNT).filter(function (m) { return m !== 'Other'; }).sort(az);
+  if (MAT_COUNT.Other) MATS.push('Other');
+  var FAVK = 'buildersToolbox.favPieces', FAVS = {};
+  try { (JSON.parse(localStorage.getItem(FAVK) || '[]') || []).forEach(function (id) { FAVS[id] = true; }); } catch (e) {}
+  function saveFavs() { try { localStorage.setItem(FAVK, JSON.stringify(Object.keys(FAVS))); } catch (e) {} }
   var GROUPS = { bed: 'Bed', chair: 'Seat', table: 'Table', fire: 'Fire', banner: 'Banner', carpet: 'Rug' };
   function itemName(i) { return DATA.items[i] || i; }
   var ALIAS = { 'Fire pit': 'campfire', 'Stool': 'chair seat', 'Hot tub': 'bathtub' };   // extra search words
@@ -464,21 +515,22 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
   function drawResults() {
     var q = ($('pc-q') || {}).value, box = $('pc-res'); if (!box) return;
     q = (q || '').trim().toLowerCase();
-    var cat = $('pc-cat').value, src = $('pc-src').value;
-    if (!q && !cat && !src) { box.innerHTML = ''; return; }
+    var typ = $('pc-type').value, mat = $('pc-mat').value, src = $('pc-src').value, favOnly = $('pc-fav').getAttribute('aria-pressed') === 'true';
     var words = q.split(/\s+/).filter(String);
     var hits = DATA.pieces.filter(function (x) {
-      if (cat && x.c !== cat) return false; if (src && x.src !== src) return false;
-      var hay = (x.n + ' ' + x.c + ' ' + x.src + ' ' + (ALIAS[x.n] || '')).toLowerCase();
+      if (typ && x.t !== typ) return false; if (mat && x.mt !== mat) return false; if (src && x.src !== src) return false; if (favOnly && !FAVS[x.id]) return false;
+      var hay = (x.n + ' ' + x.c + ' ' + x.t + ' ' + x.mt + ' ' + x.src + ' ' + (ALIAS[x.n] || '')).toLowerCase();
       return words.every(function (w) { return hay.indexOf(w) !== -1; });
     });
     // best matches first: exact name, then names that start with the search, then the rest (A to Z within each)
     var rank = function (x) { var n = x.n.toLowerCase(); return !q ? 3 : n === q ? 0 : n.indexOf(q) === 0 ? 1 : (' ' + n).indexOf(' ' + words[0]) !== -1 ? 2 : 3; };
-    hits = hits.sort(function (a, b) { return (rank(a) - rank(b)) || az(a.n, b.n); }).slice(0, 40);
+    hits = hits.sort(function (a, b) { return (rank(a) - rank(b)) || az(a.n, b.n); });   // every match (the list scrolls)
+    $('pc-count').textContent = hits.length === DATA.pieces.length ? 'All ' + hits.length + ' pieces' : hits.length + (hits.length === 1 ? ' piece' : ' pieces');
     box.innerHTML = hits.length ? hits.map(function (x) {
       var cost = Object.keys(x.m).sort(function (a, b) { return az(itemName(a), itemName(b)); }).map(function (i) { return itemName(i) + ' ' + x.m[i]; }).join(', ');
-      return '<button type="button" data-add="' + esc(x.id) + '">' + esc(x.n) + '<span>' + esc(x.src === 'Vanilla' ? x.c : x.src) + ' · +1</span><small>' + esc(cost) + '</small></button>';
-    }).join('') : '<p class="small muted" style="margin:4px 0">No pieces match.</p>';
+      return '<div class="pres"><button type="button" data-add="' + esc(x.id) + '">' + esc(x.n) + '<span>' + esc(x.t + (x.src === 'Vanilla' ? '' : ' · ' + x.src)) + ' · +1</span><small>' + esc(cost) + '</small></button>' +
+        '<button type="button" class="star" data-fav="' + esc(x.id) + '" aria-pressed="' + (FAVS[x.id] ? 'true' : 'false') + '" aria-label="Favorite ' + esc(x.n) + '" title="Favorite">' + (FAVS[x.id] ? '★' : '☆') + '</button></div>';
+    }).join('') : '<p class="small muted" style="margin:4px 0">' + (favOnly && !Object.keys(FAVS).length ? 'No favorites yet. Tap the ☆ next to a piece to add it.' : 'No pieces match.') + '</p>';
   }
   function drawPieces(p) {
     var P = piecesOf(p), ids = Object.keys(P).filter(function (id) { return BYID[id] && P[id] > 0; }).sort(function (a, b) { return az(BYID[a].n, BYID[b].n); });
@@ -537,7 +589,7 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
   });
   $('detail').addEventListener('change', function (e) {
     var p = proj(sel); if (!p) return;
-    if (e.target.id === 'pc-cat' || e.target.id === 'pc-src') { drawResults(); return; }
+    if (e.target.id === 'pc-type' || e.target.id === 'pc-mat' || e.target.id === 'pc-src') { drawResults(); return; }
     var id = e.target.dataset && e.target.dataset.qty; if (!id) return;
     var q = Math.max(0, Math.floor(Number(e.target.value) || 0));
     if (q) piecesOf(p)[id] = q; else delete piecesOf(p)[id];
@@ -546,6 +598,8 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
   $('detail').addEventListener('click', function (e) {
     var p = proj(sel); if (!p) return;
     var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.fav) { if (FAVS[b.dataset.fav]) delete FAVS[b.dataset.fav]; else FAVS[b.dataset.fav] = true; saveFavs(); drawResults(); return; }
+    if (b.id === 'pc-fav') { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); drawResults(); return; }
     if (b.dataset.add) { var P = piecesOf(p); P[b.dataset.add] = (P[b.dataset.add] || 0) + 1; save(); drawPieces(p); toast(BYID[b.dataset.add].n + ': ' + P[b.dataset.add]); }
     else if (b.dataset.rm) { delete piecesOf(p)[b.dataset.rm]; save(); drawPieces(p); }
     else if (b.dataset.act === 'clearmats') { if (b.dataset.sure) { p.pieces = {}; save(); drawPieces(p); toast('Pieces cleared'); } else { b.dataset.sure = '1'; b.textContent = 'Tap again to clear'; } }
@@ -642,13 +696,16 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
       // materials, instances, comfort
       html += '<section class="card wide" data-fold="mats"><h2>Materials</h2>' +
         '<div class="pick"><input id="pc-q" type="search" placeholder="Search pieces, like stone floor" aria-label="Search pieces" autocomplete="off">' +
-        '<select id="pc-cat" aria-label="Category"><option value="">All types</option>' + CATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>' +
-        '<select id="pc-src" aria-label="Source"><option value="">Vanilla and mods</option><option>Plant Things</option><option>Pottery Barn</option><option>Pottery Barn Creative</option><option>Vanilla</option></select></div>' +
-        '<div id="pc-res" class="res"></div><div id="pc-list" style="margin-top:12px"></div><div id="pc-tot"></div></section>';
+        '<select id="pc-type" aria-label="Category"><option value="">All categories</option>' + PTYPES.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>' +
+        '<select id="pc-mat" aria-label="Material"><option value="">All materials</option>' + MATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>' +
+        '<select id="pc-src" aria-label="Source"><option value="">Vanilla and mods</option><option>Plant Things</option><option>Pottery Barn</option><option>Pottery Barn Creative</option><option>Vanilla</option></select>' +
+        '<button type="button" id="pc-fav" class="ghost" aria-pressed="false">★ Favorites</button></div>' +
+        '<p class="rescount" id="pc-count"></p><div id="pc-res" class="res"></div><div id="pc-list" style="margin-top:12px"></div><div id="pc-tot"></div></section>';
       html += '<section class="card" id="ins" data-fold="ins"></section><section class="card" id="cmf" data-fold="cmf"></section>';
       html += '</div>';
       $('detail').innerHTML = html;
       drawPieces(p);
+      drawResults();   // the full list shows right away; filters narrow it
     }
 
     // submitted projects (collapsed box): each project, then each time it was submitted
