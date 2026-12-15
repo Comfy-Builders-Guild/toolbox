@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Ranks &amp; Rewards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="timer-badge.js" defer></script>
+<script src="nav.js" defer></script>
+<style>
+main.wrap { padding-block: 24px 24px; display: grid; gap: 28px; }
+main.wrap > * { min-width: 0; }
+.lead { margin: 4px 0 0; color: var(--soft); }
+.rw { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
+@media (max-width: 860px) { .rw { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .rw { grid-template-columns: minmax(0, 1fr); } }
+figure.r { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+figure.r a.img { display: block; background: var(--code); aspect-ratio: 4 / 3; }
+figure.r img { width: 100%; height: 100%; object-fit: contain; display: block; }
+figure.r figcaption { padding: 10px 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+figure.r figcaption b { font-size: 15px; }
+figure.r figcaption a { font-size: 13px; font-weight: 600; text-decoration: none; }
+.more { display: flex; flex-wrap: wrap; gap: 10px; }
+.more a { text-decoration: none; font-weight: 700; font-size: 14px; color: var(--ink); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
+.more a:hover { border-color: var(--teal); }
+dialog { border: 0; padding: 0; background: transparent; max-width: min(1100px, 96vw); }
+dialog::backdrop { background: rgba(0,0,0,.75); }
+dialog img { max-width: 100%; max-height: 86vh; display: block; border-radius: 8px; }
+dialog form { text-align: right; margin-bottom: 6px; }
+</style>
+<script data-goatcounter="https://comfy-builders-guild.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Builders Toolbox</p>
+      <h1>RANKS &amp; REWARDS</h1>
+    </div>
+    <p class="tagline">What each rank takes, and what you earn along the way.</p>
+  </div>
+  <nav class="tabs" aria-label="Toolbox" id="sitenav"><div class="wrap"></div></nav>
+  <div class="stripe"></div>
+</header>
+
+<main class="wrap" id="main"></main>
+<dialog id="zoom"><form method="dialog"><button>Close</button></form><img id="zoomimg" alt=""></dialog>
+<footer class="wrap site">Made for the Comfy Valheim Builders Guild. We count page visits, nothing personal.</footer>
+
+<script>
+(function () {
+  // ================= EDIT THIS PART =================
+  // Each section and its reward images. "full" is the link for the full-size picture (leave it out to use the image itself).
+  var GO = 'https://comfy-builders-guild.github.io/go/';
+  var SECTIONS = [
+    { title: 'Builder ranks', lead: 'Rank up in order: Mason, then Contractor, then Architect.', items: [
+      { name: 'Mason', img: GO + 'mason_rewards.png' },
+      { name: 'Contractor', img: GO + 'contractor_rewards.png' },
+      { name: 'Architect', img: GO + 'architect_rewards.png' }
+    ] },
+    { title: 'Multi-era Architect', lead: 'Extra rewards for reaching Architect in more than one era.', items: [
+      { name: '2nd era', img: 'https://drive.google.com/thumbnail?id=1t_BvZe5TE-bzWZs9QJAaxJeqcjxJdBIF&sz=w800', full: 'https://drive.google.com/file/d/1t_BvZe5TE-bzWZs9QJAaxJeqcjxJdBIF/view' },
+      { name: '3rd era', img: 'https://drive.google.com/thumbnail?id=1V6lOUrlfQn9l37MmhyY6tZuO6SV1sqit&sz=w800', full: 'https://drive.google.com/file/d/1V6lOUrlfQn9l37MmhyY6tZuO6SV1sqit/view' },
+      { name: '4th era', img: 'https://drive.google.com/thumbnail?id=1grNUlvAP51mWM7tepHXvfmiwvc5xzoTw&sz=w800', full: 'https://drive.google.com/file/d/1grNUlvAP51mWM7tepHXvfmiwvc5xzoTw/view' }
+    ] },
+    { title: 'After Architect achievements', lead: "These only count once you've reached Architect this era.", items: [
+      { name: "Odin's Masterwright", img: GO + 'Odin_s%20Masterwright.png' },
+      { name: "Odin's Architect", img: GO + 'Odin_s%20Architect.png' },
+      { name: 'Grand Artisan', img: GO + 'Grand%20Artisan.png' },
+      { name: 'Mythic Artisan', img: GO + 'Mythic%20Artisan.png', extra: { label: 'Video of Master Space Island ↗', href: 'https://vimeo.com/1173468479?fl=ip&fe=ec' } },
+      { name: 'Professor of Architects', img: GO + 'Professor%20of%20Architects.png' },
+      { name: 'Ten Keys', img: GO + 'Ten%20keys.png' },
+      { name: "Journeyman's Endeavor", img: GO + 'Journeymans%20Endeavor.png' },
+      { name: 'Architect of Ages', img: 'https://drive.google.com/thumbnail?id=1g7DYsfxPHvfk59vQMrH9pbFcZTiJT5Ju&sz=w800', full: 'https://drive.google.com/file/d/1g7DYsfxPHvfk59vQMrH9pbFcZTiJT5Ju/view' }
+    ] }
+  ];
+  // ==================================================
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var h = '';
+  SECTIONS.forEach(function (sec) {
+    h += '<section><h2>' + esc(sec.title) + '</h2><p class="lead">' + esc(sec.lead) + '</p><div class="rw">';
+    sec.items.forEach(function (it) {
+      var big = it.img.indexOf('drive.google.com/thumbnail') >= 0 ? it.img.replace(/sz=w\d+/, 'sz=w2000') : it.img;
+      h += '<figure class="r"><a class="img" href="' + esc(it.full || it.img) + '" data-big="' + esc(big) + '" aria-label="See ' + esc(it.name) + ' rewards full size">' +
+        '<img src="' + esc(it.img) + '" alt="' + esc(it.name) + ' rewards" loading="lazy"></a>' +
+        '<figcaption><b>' + esc(it.name) + '</b>' + (it.extra ? '<a href="' + esc(it.extra.href) + '" target="_blank" rel="noopener">' + esc(it.extra.label) + '</a>' : '') + '</figcaption></figure>';
+    });
+    h += '</div></section>';
+  });
+  h += '<section><h2>Keep going</h2><div class="more"><a href="tracker.html#lookup">See where you stand ➜</a><a href="quests.html#builds">Ways to earn points ➜</a><a href="shoppe.html#rewards">Claim a reward in the Builder Shoppe ➜</a></div></section>';
+  document.getElementById('main').innerHTML = h;
+
+  var dlg = document.getElementById('zoom');
+  document.getElementById('main').addEventListener('click', function (e) {
+    var a = e.target.closest('a.img'); if (!a || !dlg.showModal) return;
+    e.preventDefault(); document.getElementById('zoomimg').src = a.dataset.big; document.getElementById('zoomimg').alt = a.getAttribute('aria-label'); dlg.showModal();
+  });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+})();
+</script>
+</body>
+</html>

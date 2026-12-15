@@ -6,25 +6,23 @@
 <meta name="robots" content="noindex">
 <title>Inspiration Station · Builders Toolbox</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="timer-badge.js" defer></script>
-<script src="blueprint-ideas.js"></script>
+<script src="nav.js" defer></script>
 <style>
 /* Layout: the blueprint card (the brief) on the left, the parts you can lock and reroll on the right; stacks on phones */
 main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (max-width: 860px) { main.wrap { grid-template-columns: minmax(0, 1fr); } }
 .sizes { display: flex; flex-wrap: wrap; gap: 8px; }
 .sizes button { border-radius: 999px; }
-.sizes button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.sizes button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
 .roll { width: 100%; font-size: 18px; padding: 14px; border-radius: 10px; letter-spacing: .04em; background: var(--band); border-color: var(--band); color: var(--band-ink); }
 .roll:hover { border-color: var(--teal); }
 .parts { display: grid; gap: 10px; }
 .part { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
 @media (max-width: 480px) { .part { grid-template-columns: minmax(0, 1fr) auto auto; } .part label { grid-column: 1 / -1; margin: 0; } }
 .part label { margin: 0; }
-.part.spec { grid-template-columns: 110px minmax(0, 1fr); }
-.chip.spec { background: color-mix(in srgb, var(--teal) 18%, var(--chip)); }
 .part select { padding: 8px 10px; }
 .part button { padding: 7px 10px; font-size: 13px; }
 .part button[aria-pressed="true"] { background: color-mix(in srgb, var(--violet) 22%, var(--card)); border-color: var(--violet); }
@@ -35,11 +33,6 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 .brief .story { font-size: 16px; line-height: 1.65; margin: 0 0 16px; max-width: 62ch; }
 .brief h3 { margin: 16px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
 .brief ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
-.twist { margin: -6px 0 16px; padding: 8px 12px; border-left: 3px solid var(--teal); background: var(--code); border-radius: 0 7px 7px 0; }
-.pic { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
-.pic p { margin: 0 0 8px; }
-.pic .ptext { font-size: 12.5px; line-height: 1.55; color: var(--soft); background: var(--code); border: 1px solid var(--line); border-radius: 7px; padding: 10px; max-height: 120px; overflow-y: auto; }
-.pic button { padding: 5px 11px; font-size: 12.5px; margin-top: 8px; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .fade { animation: fadein .35s ease; }
 @keyframes fadein { from { opacity: .2; transform: translateY(3px); } to { opacity: 1; transform: none; } }
@@ -53,17 +46,9 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
       <p class="eyebrow">Builders Toolbox</p>
       <h1>INSPIRATION STATION</h1>
     </div>
-    <p class="tagline">Not sure what to build? Roll an idea. Keep the parts you like and roll the rest again.</p>
+    <p class="tagline">Stuck on what to build? Roll one up, keep what you like, and reroll the rest.</p>
   </div>
-  <nav class="tabs" aria-label="Toolbox"><div class="wrap">
-    <a href="index.html">Home</a>
-    <a href="projects.html">Projects</a>
-    <a href="quests.html">Quests &amp; Activities</a>
-    <a href="signs.html">Sign Studio</a>
-    <a href="blueprints.html" aria-current="page">Inspiration Station</a>
-    <a href="stats.html">Guild Stats</a>
-    <a href="links.html">Links &amp; Guides</a>
-  </div></nav>
+  <nav class="tabs" aria-label="Toolbox" id="sitenav"><div class="wrap"></div></nav>
   <div class="stripe"></div>
 </header>
 
@@ -72,98 +57,99 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 
   <div class="fields">
     <section class="card fields">
-      <h2 style="margin:0">How big or small do you want to build?</h2>
+      <h2 style="margin:0">How big?</h2>
       <div class="sizes" id="sizes" role="group" aria-label="Build size">
         <button type="button" data-size="quick">Quick build</button>
         <button type="button" data-size="weekend">Weekend project</button>
         <button type="button" data-size="showcase">Showcase</button>
       </div>
-      <button type="button" class="roll" id="roll">🎲 ROLL AN IDEA</button>
+      <button type="button" class="roll" id="roll">🎲 ROLL A BLUEPRINT</button>
     </section>
     <section class="card fields">
-      <h2 style="margin:0">Mix and match</h2>
-      <div class="part spec"><label for="spec">Specialty</label><select id="spec"></select></div>
-      <p class="small muted" style="margin:0" id="spec-help">Building for a commission? Pick the specialty and every roll stays inside it.</p>
+      <h2 style="margin:0">The parts</h2>
       <p class="small muted" style="margin:0">Pick any part yourself, or tap 🔒 to keep it when you roll again.</p>
       <div class="parts" id="parts"></div>
     </section>
     <section class="card fields">
-      <h2 style="margin:0">Start a project</h2>
+      <h2 style="margin:0">Use it</h2>
       <div class="btns">
         <button type="button" class="primary" id="toproj">Start a project with this</button>
       </div>
-      <p class="small muted" style="margin:0">Keep track of the time you spend on it from your Projects page.</p>
+      <p class="small muted" style="margin:0">Starting a project adds it to your Projects page so you can time it.</p>
     </section>
   </div>
 </main>
-<footer class="wrap site">About 170 hand-written ideas, mixed with biomes, styles and twists. A roll skips the last 20 ideas you saw.</footer>
+<footer class="wrap site">There are a lot of combos in here, so you probably won't roll the same one twice. We count page visits, nothing personal.</footer>
 <div id="toast" class="toast" hidden role="status"></div>
 
 <script>
 (function () {
   // ================= EDIT THIS PART =================
-  // IDEAS: each one is a whole build idea, written by hand so no two rolls feel alike.
-  //   t = title, k = what kind of build, s = the story, d = details that fit this idea,
-  //   b = biomes it fits best (leave it out and it can land anywhere)
-  // The ideas live in blueprint-ideas.js so they're easy to edit
-  var IDEAS = window.BP_IDEAS || [];
+  // Biomes: [name, where it sits in the story]
   var BIOMES = [
-    ['Black Forest', 'deep in the Black Forest'], ['Meadows', 'in the Meadows'],
-    ['Mistlands', 'in the Mistlands'], ['Mountains', 'up in the Mountains'],
-    ['Ocean', 'out on the Ocean'], ['Plains', 'out on the Plains'], ['Swamp', 'in the Swamp']
+    ['Ashlands', 'on the scorched edge of the Ashlands'], ['Black Forest', 'deep in the Black Forest'],
+    ['Deep North', 'out in the frozen Deep North'], ['Meadows', 'in the quiet Meadows'],
+    ['Mistlands', 'in the fog of the Mistlands'], ['Mountains', 'high in the Mountains'],
+    ['Ocean', 'on a rocky spot out in the Ocean'], ['Plains', 'out on the open Plains'], ['Swamp', 'in the murky Swamp']
   ];
-  var STYLES = ['Classic Viking', 'Cozy cottage', 'Dvergr inspired', 'Elegant and grand', 'Fortified', 'Overgrown',
-    'Rustic and patched together', 'Stone and marble', 'Storybook', 'Weathered and old', 'Dark and gloomy', 'Bright and colorful', 'Tall and skinny', 'Low and wide'];
-  // Twists: an extra challenge. "No twist" keeps it simple.
-  var NO_TWIST = 'No twist';
+  // Buildings: [name, with "a/an" for the story]
+  var BUILDINGS = [
+    ['Apothecary', 'an apothecary'], ['Archery range', 'an archery range'], ['Bakery', 'a bakery'], ['Bathhouse', 'a bathhouse'],
+    ['Bell tower', 'a bell tower'], ['Boathouse', 'a boathouse'], ['Brewery', 'a brewery'], ['Carpenter\'s workshop', 'a carpenter\'s workshop'],
+    ['Cartographer\'s study', 'a cartographer\'s study'], ['Fishing shack', 'a fishing shack'], ['Forge', 'a forge'], ['Gatehouse', 'a gatehouse'],
+    ['Granary', 'a granary'], ['Guard post', 'a guard post'], ['Healer\'s hut', 'a healer\'s hut'], ['Hunting lodge', 'a hunting lodge'],
+    ['Inn', 'an inn'], ['Library', 'a library'], ['Lighthouse', 'a lighthouse'], ['Market row', 'a row of market stalls'],
+    ['Mead hall', 'a mead hall'], ['Mill', 'a mill'], ['Observatory', 'an observatory'], ['Pottery workshop', 'a pottery workshop'],
+    ['Shipwright\'s yard', 'a shipwright\'s yard'], ['Shrine to Odin', 'a shrine to Odin'], ['Stable', 'a stable'], ['Tailor\'s shop', 'a tailor\'s shop'],
+    ['Tavern', 'a tavern'], ['Trading post', 'a trading post'], ['Treehouse', 'a treehouse'], ['Watchtower', 'a watchtower'], ['Weaver\'s cottage', 'a weaver\'s cottage']
+  ];
+  // Vibes: [short name for the dropdown, how it should feel]
+  var VIBES = [
+    ['Cozy', 'Warm and lived-in, like someone just stepped out and left the fire going.'],
+    ['Busy', 'A little cluttered, like it\'s the middle of the workday.'],
+    ['Quiet', 'Calm and peaceful. Somewhere you\'d go to get away for a bit.'],
+    ['Creepy', 'Something happened here, and nobody really talks about it.'],
+    ['Festive', 'Loud and cheerful, like the party is about to start.'],
+    ['Early morning', 'Soft and sleepy, before anyone else is up.'],
+    ['Lonely', 'Cold and a bit lonely, way out on its own.'],
+    ['Mysterious', 'Closed doors, dark corners, and things half hidden.'],
+    ['Show-off', 'Whoever owns this wants people to notice.'],
+    ['No-nonsense', 'Everything has a job. Nothing is just for looks.'],
+    ['Romantic', 'Flowers, soft light, and a really nice view.'],
+    ['Windswept', 'Beaten up by the weather, but still standing.'],
+    ['A little magical', 'Like the rules are a bit different here.'],
+    ['Full house', 'Like a big family lives here and nobody puts anything away.'],
+    ['Hideout', 'Tucked away and hard to find, on purpose.'],
+    ['After the storm', 'Tired but safe, like it just made it through a rough night.'],
+    ['Sacred', 'The kind of place where you lower your voice.'],
+    ['Silly', 'Bright colors, odd shapes, and nothing too serious.'],
+    ['Welcoming', 'Open and friendly, with room for whoever wanders by.'],
+    ['Moody', 'Dark and dramatic. Best seen at night by firelight.']
+  ];
+  var STYLES = ['Classic Viking', 'Cozy cottage', 'Dvergr inspired', 'Elegant and grand', 'Fortified', 'Overgrown and abandoned',
+    'Rustic and patched together', 'Stone and marble', 'Storybook', 'Weathered and old'];
   var TWISTS = [
-    'Build it into the side of a cliff.', 'Half sink it into a hillside.', 'Raise it up on stilts.', 'Put it on a tiny island of its own.', 'Wrap it around a huge tree.',
-    'Build it across a stream.', 'Build it on top of an old ruin.', 'Put most of it underground.', 'Make it look like it was added onto again and again over the years.',
-    'Hide a secret room in it.', 'Put a garden on the roof.', 'Make a bridge the only way in.', 'Squeeze it between two big rocks.', 'No straight walls. Build it in a circle.',
-    'Light it only with candles and fire.', 'Leave one whole wall open to the view.', 'Give it a lookout higher than anything nearby.', 'Show it still being repaired after a troll attack.',
-    'Decorate it for a festival.', 'Build it right at the water\'s edge.', 'Use only one kind of wood.', 'Use no stone at all.', 'Make it fit inside a 10 by 10 area.',
-    'Make it look like it\'s about to fall over (but it isn\'t).', 'Show it in the middle of a move, half packed.', 'Build it for someone very tall, or very short.', 'Let nature win. Plants everywhere.',
-    'Make the entrance the best part.', 'Use the color of the biome everywhere you can.', 'Build it at night and light it to be seen from far away.'
+    'built into the side of a cliff', 'half sunk into a hillside', 'raised up on stilts', 'on a tiny island of its own', 'wrapped around a huge tree',
+    'built across a stream', 'on top of an old ruin', 'mostly underground', 'added onto again and again over the years',
+    'with a hidden room nobody is supposed to find', 'with a garden on the roof', 'that you can only reach by a bridge',
+    'squeezed between two big rocks', 'built in a circle with no straight walls', 'lit only by candles and firelight',
+    'with one wall left wide open to the view', 'with a lookout higher than anything nearby', 'still being repaired after a troll attack',
+    'decorated for a festival', 'right at the water\'s edge'
   ];
-  // General details, mixed in after the ones that fit the idea
   var MUST = [
-    'A fire with somewhere for the smoke to go', 'A place to sit down and eat', 'Storage that looks used (barrels, crates, shelves)', 'Lighting that looks good after dark',
-    'A path leading up to the door', 'Something hanging from the ceiling', 'A banner or flag', 'Something on display on an item stand', 'A window with a view worth looking at',
-    'A balcony or porch', 'A sign of the owner\'s favorite hobby', 'Something broken or unfinished', 'A secret or hidden detail', 'A rug or two', 'A roof with more than one level',
-    'A floor plan that isn\'t a plain rectangle', 'At least three different building materials', 'A trophy on the wall', 'A place for visitors to wait', 'A sign out front'
+    'A fire with somewhere for the smoke to go', 'At least one bed', 'A place to sit down and eat', 'A work area that fits the building',
+    'Storage that looks used (barrels, crates, shelves)', 'Lighting that looks good after dark', 'A path leading up to the door',
+    'A garden or planters', 'Something hanging from the ceiling', 'A banner or flag', 'Something on display on an item stand',
+    'A window with a view worth looking at', 'At least two floors', 'A balcony or porch', 'A fence or wall around part of it',
+    'A spot to park a boat or cart', 'A sign of the owner\'s favorite hobby', 'Something broken or unfinished', 'A secret or hidden detail',
+    'A rug or two', 'A roof with more than one level', 'A floor plan that isn\'t a plain rectangle', 'At least three different building materials',
+    'A trophy on the wall', 'A cooking station or cauldron', 'A place for visitors to wait'
   ];
   var SIZES = {
     quick: { label: 'Quick build', time: '1 to 2 hours', musts: 2 },
     weekend: { label: 'Weekend project', time: '3 to 5 hours', musts: 3 },
-    showcase: { label: 'Showcase', time: '5 hours or more (big enough to count as a Showcase Build)', musts: 5 }
+    showcase: { label: 'Showcase', time: '5 hours or more (big enough to count as a Showcase Build)', musts: 4 }
   };
-  // Picture prompt: how each biome and style should look in an image
-  var BIOME_PIC = {
-    'Black Forest': 'in a dark, dense forest of tall firs and pines, moss and roots underfoot, shafts of light breaking through the canopy',
-    'Meadows': 'in green rolling meadows with birch and oak trees, wildflowers in the grass, soft warm daylight',
-    'Mistlands': 'in a jagged landscape of black rock and twisted trees, thick drifting fog, faint glowing lights through the mist',
-    'Mountains': 'high on a snowy mountain slope, wind-blown snow, jagged peaks, cold blue light',
-    'Ocean': 'on a rocky northern coastline beside a dark rolling sea, waves breaking against the rocks',
-    'Plains': 'on wide golden grass plains with scattered ancient stone ruins, low warm sun and long shadows',
-    'Swamp': 'in a murky swamp with dark still water, huge gnarled ancient trees, hanging moss and low green fog'
-  };
-  var STYLE_PIC = {
-    'Classic Viking': 'classic Norse longhouse construction with heavy timber, carved beams and steep roofs',
-    'Cozy cottage': 'a small cozy cottage feel, warm firelight in the windows',
-    'Dvergr inspired': 'dark stone and black marble with angular dwarven-style shapes and blue-white lanterns',
-    'Elegant and grand': 'grand and elegant Norse architecture, tall carved pillars and fine woodwork',
-    'Fortified': 'fortified with log palisades, stone walls and defensive towers',
-    'Overgrown': 'old and overgrown, vines and moss creeping over everything',
-    'Rustic and patched together': 'rustic and patched together from mismatched timber, stone and old repairs',
-    'Stone and marble': 'built mostly of cut stone and pale marble',
-    'Storybook': 'a slightly whimsical storybook shape, crooked roofs and odd windows, but still grounded and real',
-    'Weathered and old': 'weathered and old, sun-bleached wood and worn stone',
-    'Dark and gloomy': 'dark and gloomy, black timber, little light, ominous mood',
-    'Bright and colorful': 'painted wood in bold colors, banners and dyed cloth',
-    'Tall and skinny': 'tall and narrow, stacked several stories high',
-    'Low and wide': 'low and wide, sprawling close to the ground'
-  };
-  var PIC_LOOK = 'Viking-age Norse world, handcrafted timber, stone and thatch with weathered real textures, realistic atmospheric lighting, volumetric fog and light rays, moody and grounded, cinematic wide shot, highly detailed. Not cartoon, not anime, not stylized, no text.';
   var KEY = 'buildersBuildTimer.v1';   // the Projects page's saved data (for "Start a project with this")
   // ==================================================
 
@@ -171,75 +157,49 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
   var az = function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); };
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
-  function shuffle(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pickN(list, n) { var a = list.slice(), out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; }
   var tt; function toast(m) { var el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(tt); tt = setTimeout(function () { el.hidden = true; }, 2600); }
+  function copy(text, done) {
+    var fb = function () { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); toast(ok ? done : 'Select the text and copy it by hand.'); };
+    try { navigator.clipboard.writeText(text).then(function () { toast(done); }, fb); } catch (e) { fb(); }
+  }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('buildersToolbox.blueprints') || '{}')[k]; var o = JSON.parse(localStorage.getItem('buildersToolbox.blueprints') || '{}'); o[k] = v; localStorage.setItem('buildersToolbox.blueprints', JSON.stringify(o)); } catch (e) {} return undefined; }
 
-  function idea(t) { return IDEAS.find(function (x) { return x.t === t; }) || IDEAS[0]; }
+  // The parts (each can be picked by hand, locked, or rolled)
   var PARTS = [
-    { k: 'idea', label: 'Idea', list: IDEAS.map(function (x) { return x.t; }) },
     { k: 'biome', label: 'Biome', list: BIOMES.map(function (b) { return b[0]; }) },
+    { k: 'building', label: 'Building', list: BUILDINGS.map(function (b) { return b[0]; }) },
+    { k: 'vibe', label: 'Vibe', list: VIBES.map(function (v) { return v[0]; }) },
     { k: 'style', label: 'Style', list: STYLES },
-    { k: 'twist', label: 'Twist', list: TWISTS.concat([NO_TWIST]) }
+    { k: 'twist', label: 'Twist', list: TWISTS }
   ];
   PARTS.forEach(function (p) { p.list = p.list.slice().sort(az); });   // dropdowns show A to Z
-  var B = store('bp2') || {}, locks = store('locks2') || {}, size = store('size') || 'weekend';
-  var recent = store('recent') || [];   // the last few ideas, so a roll doesn't land on one you just saw
+  var B = store('bp') || {}, locks = store('locks') || {}, size = store('size') || 'weekend';
 
-  function rollPart(k) {
-    if (k === 'idea') {
-      // stay inside the chosen specialty, keep a locked biome if possible, skip ideas seen lately
-      var inSpec = B.spec ? IDEAS.filter(function (x) { return (x.sp || []).indexOf(B.spec) !== -1; }) : IDEAS;
-      if (!inSpec.length) inSpec = IDEAS;
-      var okBiome = function (x) { return !locks.biome || !x.b || x.b.indexOf(B.biome) !== -1; };
-      var fresh = inSpec.filter(function (x) { return recent.indexOf(x.t) === -1 && okBiome(x); });
-      if (!fresh.length) fresh = inSpec.filter(function (x) { return recent.slice(0, 2).indexOf(x.t) === -1 && okBiome(x); });
-      if (!fresh.length) fresh = inSpec.filter(function (x) { return recent[0] !== x.t; });
-      B.idea = pick(fresh.length ? fresh : inSpec).t;
-      recent.unshift(B.idea); recent = recent.slice(0, 20); store('recent', recent);
-    }
-    else if (k === 'biome') { var I = idea(B.idea); B.biome = I.b ? pick(I.b) : pick(BIOMES)[0]; }
-    else if (k === 'style') B.style = pick(STYLES);
-    else if (k === 'twist') B.twist = Math.random() < (size === 'quick' ? 0.45 : 0.2) ? NO_TWIST : pick(TWISTS);
-    else if (k === 'musts') { var I2 = idea(B.idea); B.musts = shuffle(I2.d).slice(0, 3).concat(shuffle(MUST)).slice(0, 6); }
-  }
   function roll(only) {
-    if (only) { rollPart(only); if (only === 'idea') { if (!locks.biome) rollPart('biome'); if (!locks.musts) rollPart('musts'); } }
-    else ['idea', 'biome', 'style', 'twist', 'musts'].forEach(function (k) { if (!locks[k] || !B[k]) rollPart(k); });
-    store('bp2', B); draw(true);
+    PARTS.forEach(function (p) { if ((only ? p.k === only : !locks[p.k]) || !B[p.k]) B[p.k] = pick(p.list); });
+    if (!only || only === 'musts' || !B.musts) { if (!locks.musts || !B.musts || only === 'musts') B.musts = pickN(MUST, 6); }
+    store('bp', B); draw(true);
   }
-  function title() { return idea(B.idea).t; }
-  function where() { var b = BIOMES.find(function (x) { return x[0] === B.biome; }); return b ? b[1] : ''; }
-  function picPrompt() {
-    var I = idea(B.idea), tw = B.twist && B.twist !== NO_TWIST ? ' Building idea: ' + B.twist.charAt(0).toLowerCase() + B.twist.slice(1).replace(/\.$/, '') + '.' : '';
-    var name = I.t.charAt(0).toLowerCase() + I.t.slice(1);
-    return (/^[aeiou]/i.test(name) ? 'An ' : 'A ') + name + ', ' + (BIOME_PIC[B.biome] || '') + '. ' + I.s +
-      ' The building is ' + (STYLE_PIC[B.style] || B.style.toLowerCase()) + '.' + tw +
-      ' Details: ' + musts().map(function (m) { return m.charAt(0).toLowerCase() + m.slice(1); }).join(', ') + '. ' + PIC_LOOK;
+  function find(list, name) { return list.find(function (x) { return x[0] === name; }) || [name, name]; }
+  function title() { return B.biome + ' ' + B.building.toLowerCase(); }
+  function story() {
+    var bd = find(BUILDINGS, B.building), bi = find(BIOMES, B.biome), s = bd[1] + ' ' + bi[1] + ', ' + B.twist + '.';
+    return s.charAt(0).toUpperCase() + s.slice(1);
   }
-  function story() { return idea(B.idea).s + (B.twist && B.twist !== NO_TWIST ? '\nTwist: ' + B.twist : ''); }
+  function feel() { return find(VIBES, B.vibe)[1]; }
   function musts() { return (B.musts || []).slice(0, SIZES[size].musts); }
 
-  // Which specialties to show on the card: the one picked, or what the idea fits (up to 2)
-  function specsFor(I) { var sp = I.sp || []; if (B.spec && sp.indexOf(B.spec) !== -1) return [B.spec]; return sp.slice(0, 2); }
-  var SPECS = [];
-  IDEAS.forEach(function (x) { (x.sp || []).forEach(function (s) { if (SPECS.indexOf(s) === -1) SPECS.push(s); }); });
-  SPECS.sort(az);
-  $('spec').innerHTML = '<option value="">Any specialty</option>' + SPECS.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
-  $('spec').value = B.spec || '';
-  $('spec').addEventListener('change', function () { B.spec = this.value; store('bp2', B); roll('idea'); });
   function draw(anim) {
-    var S = SIZES[size], I = idea(B.idea);
+    var S = SIZES[size];
     $('brief').innerHTML = '<div' + (anim ? ' class="fade"' : '') + '>' +
-      '<p class="kicker">Build idea · ' + esc(I.k) + '</p><h2 class="bt">' + esc(I.t) + '</h2>' +
-      '<h3 style="margin-top:4px">Inspiration</h3><p class="story">' + esc(I.s) + '</p>' +
-      (B.twist && B.twist !== NO_TWIST ? '<p class="twist"><b>Twist:</b> ' + esc(B.twist) + '</p>' : '') +
-      '<div class="meta">' + specsFor(I).map(function (x) { return '<span class="chip spec">Specialty: ' + esc(x) + '</span>'; }).join('') + '<span class="chip type">' + esc(B.style) + '</span><span class="chip">' + esc(B.biome) + '</span><span class="chip">' + esc(S.label) + '</span><span class="chip">' + esc(S.time.split(' (')[0]) + '</span></div>' +
-      '<h3>Ideas for things you could add</h3><ul>' + musts().map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' +
+      '<p class="kicker">Inspiration Station</p><h2 class="bt">' + esc(title()) + '</h2>' +
+      '<p class="story">' + esc(story()) + '</p>' +
+      '<h3>The vibe</h3><p class="story" style="margin-bottom:12px"><b>' + esc(B.vibe) + '.</b> ' + esc(feel()) + '</p>' +
+      '<div class="meta"><span class="chip type">' + esc(B.style) + '</span><span class="chip">' + esc(S.label) + '</span><span class="chip">' + esc(S.time.split(' (')[0]) + '</span></div>' +
+      '<h3>Try working in</h3><ul>' + musts().map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' +
       '<h3>Time</h3><p style="margin:0">' + esc(S.time) + '</p>' +
-      '<p class="small muted" style="margin:16px 0 0">Treat this as a starting point. Change anything you like and make it your own.</p>' +
-      '<div class="pic"><p class="small">Want a visual image of this idea? Copy the prompt below and paste it into whatever AI tool you use.</p>' +
-      '<div class="ptext" id="ptext">' + esc(picPrompt()) + '</div><button type="button" class="ghost" id="pcopy">Copy prompt</button></div></div>';
+      '<p class="small muted" style="margin:16px 0 0">Don\'t like part of it? Change it. It\'s your build.</p></div>';
     $('parts').innerHTML = PARTS.map(function (p) {
       return '<div class="part"><label for="p-' + p.k + '">' + esc(p.label) + '</label><select id="p-' + p.k + '" data-k="' + p.k + '">' +
         p.list.map(function (o) { return '<option' + (o === B[p.k] ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' +
@@ -253,35 +213,24 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
   }
 
   $('roll').addEventListener('click', function () { roll(); });
-  $('brief').addEventListener('click', function (e) {
-    if (!e.target.closest('#pcopy')) return;
-    var text = picPrompt(), done = function () { toast('Prompt copied'); };
-    try { navigator.clipboard.writeText(text).then(done, function () { fallback(text); }); } catch (err) { fallback(text); }
-  });
-  function fallback(text) { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Prompt copied'); } catch (e) { toast('Select the prompt and copy it by hand'); } ta.remove(); }
   $('sizes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; size = b.dataset.size; store('size', size); draw(true); });
-  $('parts').addEventListener('change', function (e) {
-    var k = e.target.dataset.k; if (!k) return; B[k] = e.target.value;
-    if (k === 'idea' && !locks.musts) rollPart('musts');
-    store('bp2', B); draw(true);
-  });
+  $('parts').addEventListener('change', function (e) { var k = e.target.dataset.k; if (!k) return; B[k] = e.target.value; store('bp', B); draw(true); });
   $('parts').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.lock) { locks[b.dataset.lock] = !locks[b.dataset.lock]; store('locks2', locks); draw(); }
+    if (b.dataset.lock) { locks[b.dataset.lock] = !locks[b.dataset.lock]; store('locks', locks); draw(); }
     if (b.dataset.one) roll(b.dataset.one);
   });
   $('toproj').addEventListener('click', function () {
     var d; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
     d = d && d.projects ? d : { projects: [], sessions: [], running: null };
     var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    d.projects.push({ id: id, name: title(), type: size === 'showcase' ? 'Showcase Build' : 'Other', fields: {}, created: Date.now(),
-      brief: { story: story(), style: B.style, musts: musts() } });
+    d.projects.push({ id: id, name: title().charAt(0).toUpperCase() + title().slice(1), type: size === 'showcase' ? 'Showcase Build' : 'Other', fields: {}, created: Date.now(),
+      brief: { story: story() + ' Vibe: ' + B.vibe + '. ' + feel(), style: B.style, musts: musts() } });
     try { localStorage.setItem(KEY, JSON.stringify(d)); localStorage.setItem(KEY + '.sel', id); } catch (e) { toast('Could not save. Is this a private window?'); return; }
     location.href = 'projects.html';
   });
 
-  if (!B.idea || !IDEAS.some(function (x) { return x.t === B.idea; })) roll();
-  else { if (!BIOMES.some(function (x) { return x[0] === B.biome; })) { rollPart('biome'); store('bp2', B); } draw(); }
+  if (!B.biome) roll(); else draw();
 })();
 </script>
 </body>

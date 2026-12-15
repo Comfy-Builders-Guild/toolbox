@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Player Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="timer-badge.js" defer></script>
+<script src="nav.js" defer></script>
+<script src="tracker-snapshot.js"></script>
+<style>
+main.wrap { padding-block: 24px 24px; display: grid; gap: 20px; }
+main.wrap > *, .grid2 > * { min-width: 0; }
+@media (max-width: 640px) { table.t th, table.t td { padding: 7px 6px; } table.t { font-size: 13px; } }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.jump a { text-decoration: none; font-weight: 700; font-size: 14px; color: var(--ink); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
+.jump a:hover { border-color: var(--teal); }
+.jump a[aria-current="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.status { font-size: 13px; color: var(--soft); margin: 0; }
+.testnote { background: color-mix(in srgb, var(--warn) 14%, var(--card)); border: 1px solid var(--line); border-radius: 9px; padding: 10px 14px; font-size: 14px; margin: 0; }
+.pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; max-width: 560px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 800px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.hero { display: grid; gap: 6px; }
+.hero .name { font-size: 24px; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+.hero .rank { font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin: 0; }
+.hero .next { margin: 0; color: var(--soft); }
+.ladder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.ladder div { height: 8px; border-radius: 999px; background: var(--chip); }
+.ladder div.on { background: var(--frost); }
+.ladder-l { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 12px; font-weight: 600; color: var(--soft); }
+ul.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+ul.items li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+ul.items li:last-child { border-bottom: 0; }
+ul.items .mk { font-size: 16px; text-align: center; color: var(--soft); }
+ul.items li.done .mk { color: var(--ok); font-weight: 800; }
+ul.items .t { font-weight: 600; min-width: 0; }
+ul.items .d { font-size: 13px; color: var(--soft); text-align: right; }
+ul.items li.done .d { color: var(--ok); font-weight: 600; }
+.bar { height: 5px; border-radius: 999px; background: var(--chip); overflow: hidden; margin-top: 4px; }
+.bar i { display: block; height: 100%; background: var(--teal); border-radius: 999px; }
+.help { font-size: 13px; color: var(--soft); margin: 0; }
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.t th { text-align: left; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); padding: 8px 10px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+table.t th button { all: unset; cursor: pointer; }
+table.t th button:hover { color: var(--teal); }
+table.t td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.t td.num, table.t th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.t td.c, table.t th.c { text-align: center; }
+table.t tbody tr.click { cursor: pointer; }
+table.t tbody tr.click:hover td { background: color-mix(in srgb, var(--teal) 8%, transparent); }
+.scroll { overflow-x: auto; }
+.ok { color: var(--ok); font-weight: 800; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.filters .field { min-width: 180px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.tile .v { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile .l { font-size: 13px; font-weight: 700; margin-top: 4px; }
+.tile .s { font-size: 12px; color: var(--soft); }
+.bars { display: grid; gap: 8px; }
+.bars .r { display: grid; grid-template-columns: minmax(120px, 230px) minmax(0, 1fr) 44px; gap: 10px; align-items: center; font-size: 13px; }
+.bars .r .lb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bars .r .tr { height: 12px; border-radius: 4px; background: var(--chip); overflow: hidden; }
+.bars .r .tr i { display: block; height: 100%; background: var(--teal); }
+.bars .r .n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .bars .r { grid-template-columns: minmax(0, 1fr) 44px; } .bars .r .tr { grid-column: 1 / -1; grid-row: 2; } }
+.plots { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.plot { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; background: var(--card); min-width: 0; }
+.plot.open { border-style: dashed; color: var(--soft); }
+.plot b { display: block; font-size: 12px; letter-spacing: .04em; color: var(--soft); }
+.plot span { overflow-wrap: anywhere; }
+.hood + .hood { margin-top: 16px; }
+.hood h3 { margin: 0 0 8px; font-size: 16px; }
+h3.sec { margin: 0 0 10px; font-size: 17px; }
+.empty { color: var(--soft); font-size: 14px; margin: 0; }
+.subs td.date { white-space: nowrap; color: var(--soft); font-size: 13px; }
+@media (max-width: 640px) { .hide-sm { display: none; } }
+@media (max-width: 560px) { ul.items li { grid-template-columns: 26px minmax(0, 1fr); row-gap: 2px; } ul.items .d { grid-column: 2; text-align: left; } }
+</style>
+<script data-goatcounter="https://comfy-builders-guild.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Builders Toolbox</p>
+      <h1>PLAYER TRACKER</h1>
+    </div>
+    <p class="tagline" id="tagline">Your rank, points, achievements and submissions this era.</p>
+  </div>
+  <nav class="tabs" aria-label="Toolbox" id="sitenav"><div class="wrap"></div></nav>
+  <div class="stripe"></div>
+</header>
+
+<main class="wrap">
+  <p class="testnote" id="testnote">Test version. The Player Tracker sheet is still the official record this era.</p>
+  <nav class="jump" id="jump" aria-label="Sections">
+    <a href="#lookup">Look up a builder</a>
+    <a href="#rankings">Rankings</a>
+    <a href="#stats">Guild stats</a>
+    <a href="#signups">Sign-ups</a>
+  </nav>
+  <p class="status" id="status"></p>
+
+  <!-- LOOKUP -->
+  <section id="v-lookup" hidden>
+    <div class="pick">
+      <div class="field">
+        <label for="who">Your name</label>
+        <input id="who" list="names" placeholder="Start typing a name" autocomplete="off">
+        <datalist id="names"></datalist>
+      </div>
+      <button id="clear" class="ghost" type="button">Clear</button>
+    </div>
+    <div id="card" style="margin-top:16px"></div>
+  </section>
+
+  <!-- RANKINGS -->
+  <section id="v-rankings" hidden>
+    <div class="filters">
+      <div class="field"><label for="rq">Search</label><input id="rq" type="search" placeholder="Player name"></div>
+      <div class="field"><label for="rr">Rank</label>
+        <select id="rr"><option value="">Everyone</option><option>Architect</option><option>Contractor</option><option>Mason</option><option value="Builder">Working toward Mason</option></select>
+      </div>
+    </div>
+    <p class="help" id="rcount" style="margin-top:10px"></p>
+    <div class="card scroll" style="margin-top:10px;padding:6px 8px"><table class="t" id="rtable"></table></div>
+  </section>
+
+  <!-- STATS -->
+  <section id="v-stats" hidden></section>
+
+  <!-- SIGN-UPS -->
+  <section id="v-signups" hidden></section>
+</main>
+<div class="toast" id="toast" hidden></div>
+<footer class="wrap site">Made for the Comfy Valheim Builders Guild. This page reads from the Builders Guild player data. We count page visits, nothing personal.</footer>
+
+<script>
+(function () {
+  // ================= EDIT THIS PART =================
+  // The Builders Guild Player Data sheet, published to the web (File > Share > Publish to web).
+  // Paste the link Google gives you, up to and including "/pub". Leave '' to use the saved copy.
+  // Only publish the tabs listed below. The Web tabs swap Discord IDs for a player number.
+  var PUBLISHED = '';
+  // Each tab's gid: open the tab in the sheet and copy the number after "#gid=" in the address bar.
+  var GIDS = {
+    'Web Player Names': '', 'Web Rankings': '', 'Web Points': '', 'Web Multi-Era': '', 'Web AoA': '',
+    'Web Space Farms': '', 'Web Space Islands': '', 'Web Neighborhoods': '', 'Web Best West': '', 'Web Nexus': '',
+    'Staff Settings': '', 'Stats': ''
+  };
+  var HELP_URL = 'https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/820123964185116672';
+  // Ranks in order. "Builder" is the starting point, not a rank.
+  var RANKS = ['Mason', 'Contractor', 'Architect'];
+  // ==================================================
+
+  var $ = function (id) { return document.getElementById(id); };
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function digits(s) { return String(s == null ? '' : s).replace(/[^0-9]/g, ''); }
+  function num(s) { var n = parseFloat(String(s == null ? '' : s).replace(/,/g, '')); return isNaN(n) ? 0 : n; }
+  function yes(s) { return String(s).toUpperCase() === 'TRUE'; }
+  function fmt(n) { n = Math.round(num(n) * 100) / 100; return n % 1 === 0 ? String(n) : String(n); }
+  function cell(r, i) { return r && r[i] != null ? String(r[i]).trim() : ''; }
+  function plain(name) { // drop the decorative small letters players add after their name
+    var s = String(name || '').replace(/[ᴬ-ᶿʰ-˿⁰-₟ᴀ-ᴫғʀᴏ]+.*$/, '').trim();
+    s = s.replace(/[\s,.:;\-]+$/, '');
+    return s || String(name || '');
+  }
+
+  function parseCSV(text) {
+    var rows = [], row = [], f = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+      else if (c !== '\r') f += c;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  function parseDate(s) {
+    s = String(s || '').trim(); if (!s) return null;
+    var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+    if (m) return new Date(+m[3], +m[1] - 1, +m[2], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    var d = new Date(s); return isNaN(d) ? null : d;
+  }
+  function shortDate(d) { return d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''; }
+
+  // ---------- data ----------
+  var T = {};          // tab name -> rows
+  var S = {};          // settings
+  var P = {};          // players by id
+  var NAMES = [];      // [{id, name}]
+
+  function setting(k, d) { return S[k] != null && S[k] !== '' ? S[k] : d; }
+
+  function build() {
+    S = {};
+    (T['Staff Settings'] || []).forEach(function (r) { if (cell(r, 0)) S[cell(r, 0)] = cell(r, 1); });
+    P = {};
+    (T['Web Rankings'] || []).forEach(function (r) {
+      var id = digits(cell(r, 0)); if (!id || !cell(r, 1)) return;
+      P[id] = { id: id, name: cell(r, 1), rank: cell(r, 3) || 'Builder', pts: num(r[4]),
+        commission: yes(r[5]), event: yes(r[6]), portfolio: yes(r[7]), masterwright: yes(r[8]), odinsArch: yes(r[9]),
+        quests: parseInt(cell(r, 10), 10) || 0, jHours: num(r[11]), tenKeys: yes(r[12]), profHours: num(r[13]),
+        grand: yes(r[14]), mythic: yes(r[15]), aoa: yes(r[16]), showcase: yes(r[17]), hosted: yes(r[18]),
+        journeyman: yes(r[19]), professor: yes(r[20]), next: cell(r, 21) };
+    });
+    var seen = {}; NAMES = [];
+    (T['Web Player Names'] || []).forEach(function (r) {
+      var id = digits(cell(r, 0)), n = cell(r, 1); if (!id || !n || seen[id]) return; seen[id] = 1; NAMES.push({ id: id, name: n });
+    });
+    Object.keys(P).forEach(function (id) { if (!seen[id]) { seen[id] = 1; NAMES.push({ id: id, name: P[id].name }); } });
+    NAMES.sort(function (a, b) { return plain(a.name).toLowerCase().localeCompare(plain(b.name).toLowerCase()); });
+    var era = setting('Current Era', '');
+    $('tagline').textContent = 'Your rank, points, achievements and submissions' + (era ? ' for ' + era : ' this era') + '.';
+    var dl = $('names'); dl.innerHTML = '';
+    NAMES.forEach(function (n) { var o = document.createElement('option'); o.value = n.name; dl.appendChild(o); });
+  }
+  function valid() { return (T['Web Rankings'] || []).length > 0 && (T['Staff Settings'] || []).some(function (r) { return cell(r, 0) === 'Current Era'; }); }
+
+  // ---------- lookup ----------
+  var current = '';
+  function findByName(v) {
+    v = String(v || '').trim().toLowerCase(); if (!v) return null;
+    for (var i = 0; i < NAMES.length; i++) if (NAMES[i].name.toLowerCase() === v) return NAMES[i];
+    for (i = 0; i < NAMES.length; i++) if (plain(NAMES[i].name).toLowerCase() === v) return NAMES[i];
+    return null;
+  }
+  function row(done, title, detail, frac) {
+    var b = (!done && frac != null) ? '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, frac * 100)).toFixed(0) + '%"></i></div>' : '';
+    return '<li class="' + (done ? 'done' : '') + '"><span class="mk">' + (done ? '✔' : '○') + '</span><span class="t">' + esc(title) + b + '</span><span class="d">' + (done ? 'Complete' : esc(detail)) + '</span></li>';
+  }
+  function tick(b) { return b ? '✅' : '❌'; }
+  function matches(tab, idCol) { return (T[tab] || []).filter(function (r) { return digits(cell(r, idCol)) === current; }); }
+
+  function renderLookup() {
+    var box = $('card');
+    if (!current) { box.innerHTML = '<p class="empty">Pick your name to see your progress and submissions. You can also click any player on the Rankings tab.</p>'; return; }
+    var who = NAMES.filter(function (n) { return n.id === current; })[0];
+    var p = P[current];
+    var name = who ? who.name : (p ? p.name : '');
+    var era = setting('Current Era', 'this era');
+    var h = '<div class="grid2">';
+
+    // Rank card
+    h += '<div class="card hero"><p class="name">' + esc(name) + '</p>';
+    if (!p) {
+      h += '<p class="next">No ' + esc(era) + ' points yet. Your first approved submission will show up here.</p>';
+    } else {
+      var ri = RANKS.indexOf(p.rank);
+      h += '<p class="rank">' + (ri < 0 ? 'Working toward Mason' : esc(p.rank)) + '   ·   ' + fmt(p.pts) + ' builder points</p>';
+      if (p.next) h += '<p class="next">Next: ' + esc(p.next) + '</p>';
+      h += '<div class="ladder">' + RANKS.map(function (r, i) { return '<div class="' + (i <= ri ? 'on' : '') + '"></div>'; }).join('') + '</div>';
+      h += '<div class="ladder-l">' + RANKS.map(function (r) { return '<span>' + r + '</span>'; }).join('') + '</div>';
+    }
+    h += '</div>';
+
+    // Ranks
+    if (p) {
+      var ri2 = RANKS.indexOf(p.rank);
+      var mP = num(setting('Mason Points', 5)), cP = num(setting('Contractor Points', 10)), aP = num(setting('Architect Points', 20));
+      h += '<div class="card"><h2>Ranks</h2><ul class="items">';
+      h += row(ri2 >= 0, 'Mason', fmt(p.pts) + '/' + fmt(mP) + ' pts  ·  commission ' + tick(p.commission), p.pts / mP);
+      h += row(ri2 >= 1, 'Contractor', fmt(p.pts) + '/' + fmt(cP) + ' pts  ·  event ' + tick(p.event), p.pts / cP);
+      h += row(ri2 >= 2, 'Architect', fmt(p.pts) + '/' + fmt(aP) + ' pts  ·  portfolio ' + tick(p.portfolio) + '  ·  showcase ' + tick(p.showcase), p.pts / aP);
+      h += '</ul></div>';
+
+      // Achievements
+      var owP = num(setting("Odin's Masterwright Points", 25)), oaP = num(setting("Odin's Architect Points", 30));
+      var jH = num(setting("Journeyman's Commission Hours", 10)), prH = num(setting('Professor Class Hours', 3));
+      h += '<div class="card"><h2>After Architect achievements</h2><ul class="items">';
+      h += row(p.masterwright, "Odin's Masterwright", fmt(p.pts) + ' / ' + fmt(owP) + ' pts', p.pts / owP);
+      h += row(p.odinsArch, "Odin's Architect", fmt(p.pts) + '/' + fmt(oaP) + ' pts  ·  ' + p.quests + '/5 quests', Math.min(p.pts / oaP, p.quests / 5));
+      h += row(p.journeyman, "Journeyman's Endeavor", fmt(p.jHours) + ' / ' + fmt(jH) + ' hrs', p.jHours / jH);
+      h += row(p.tenKeys, 'Ten Keys', 'not yet');
+      h += row(p.professor, 'Professor of Architects', fmt(p.profHours) + '/' + fmt(prH) + ' hrs  ·  hosted class ' + tick(p.hosted), p.profHours / prH);
+      h += row(p.grand, 'Grand Artisan', 'not yet');
+      h += row(p.mythic, 'Mythic Artisan', 'not yet');
+      h += row(p.aoa, 'Architect of Ages', 'not yet');
+      h += '</ul>' + (p.rank === 'Architect' ? '' : '<p class="help" style="margin-top:8px">None of these open until you reach Architect.</p>') + '</div>';
+    }
+
+    // Multi-era, sign-ups, space
+    var me = (T['Web Multi-Era'] || []).filter(function (r, i) { return i >= 3 && digits(cell(r, 0)) === current; })[0];
+    var eras = me ? me.slice(2, 19).filter(yes).length : 0;
+    var aoaRow = (T['Web AoA'] || []).filter(function (r, i) { return i >= 1 && digits(cell(r, 0)) === current; })[0];
+    var aoas = aoaRow ? aoaRow.slice(2, 11).filter(yes).length : 0;
+    h += '<div class="card"><h2>Multi-era</h2><p style="margin:0">' + eras + (eras === 1 ? ' era' : ' eras') + ' as Architect   ·   ' + aoas + ' Architect of Ages</p></div>';
+
+    var sign = '';
+    var hood = matches('Web Neighborhoods', 4)[0];
+    var open = (T['Web Neighborhoods'] || []).filter(function (r) { return cell(r, 2) === 'Open'; }).length;
+    sign += '<li><span class="mk">🏘️</span><span class="t">Bootcamp</span><span class="d">' + (hood ? esc(cell(hood, 0)) + ', plot ' + esc(cell(hood, 1)) : (open ? "There's still time! " + open + ' plots left' : 'Not signed up')) + '</span></li>';
+    matches('Web Best West', 3).forEach(function (r) { sign += '<li><span class="mk">🏛️</span><span class="t">Best West board</span><span class="d">' + esc(cell(r, 0)) + ' (' + esc(cell(r, 1)) + ')</span></li>'; });
+    matches('Web Nexus', 3).forEach(function (r) { sign += '<li><span class="mk">⚔️</span><span class="t">Boss hut</span><span class="d">' + esc(cell(r, 0)) + ' (' + esc(cell(r, 1)) + ')</span></li>'; });
+    h += '<div class="card"><h2>Signed up for</h2><ul class="items">' + sign + '</ul></div>';
+
+    var farm = matches('Web Space Farms', 1)[0];
+    var isl = matches('Web Space Islands', 1);
+    h += '<div class="card"><h2>Space</h2><ul class="items">';
+    h += '<li><span class="mk">🌾</span><span class="t">Space Farm</span><span class="d">' + (farm ? esc(cell(farm, 0)) + '  ·  ' + (yes(cell(farm, 4)) ? 'free transport used' : 'free transport available') : 'None') + '</span></li>';
+    h += '<li><span class="mk">🏝️</span><span class="t">Space Islands</span><span class="d">' + (isl.length ? isl.map(function (r) { return esc(cell(r, 0)) + (cell(r, 4) ? ' (' + esc(cell(r, 4)) + ')' : ''); }).join(', ') : 'None') + '</span></li>';
+    h += '</ul></div>';
+    h += '</div>';
+
+    // Submissions
+    var hide = String(setting('Hide on Points Tracker', 'Server Commission Sign-up, Plot Claim')).split(',').map(function (s) { return s.trim(); });
+    var subs = matches('Web Points', 0).filter(function (r) { return hide.indexOf(cell(r, 3)) < 0; })
+      .map(function (r) { return { d: parseDate(cell(r, 5)), type: cell(r, 3), client: cell(r, 7), link: cell(r, 6), pts: num(r[2]), hrs: cell(r, 4) }; })
+      .sort(function (a, b) { return (b.d || 0) - (a.d || 0); });
+    var total = subs.reduce(function (s, x) { return s + x.pts; }, 0);
+    h += '<div class="card" style="margin-top:16px"><h3 class="sec">Your submissions</h3>';
+    if (!subs.length) h += '<p class="empty">No submissions yet.</p>';
+    else {
+      h += '<p class="help" style="margin-bottom:8px">' + subs.length + ' approved  ·  ' + fmt(total) + ' points before rank caps and adjustments</p>';
+      h += '<div class="scroll"><table class="t subs"><thead><tr><th>Date</th><th>Activity</th><th class="hide-sm">Client</th><th class="num">Points</th><th class="c">Post</th></tr></thead><tbody>';
+      subs.forEach(function (x) {
+        h += '<tr><td class="date">' + esc(shortDate(x.d)) + '</td><td>' + esc(x.type) + '</td><td class="hide-sm">' + esc(plain(x.client)) + '</td><td class="num">' + fmt(x.pts) + '</td><td class="c">' +
+          (x.link ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener" aria-label="Open the Discord post">↗</a>' : '') + '</td></tr>';
+      });
+      h += '</tbody></table></div>';
+    }
+    h += '<p class="help" style="margin-top:10px">Does something not look right? <a href="' + HELP_URL + '" target="_blank" rel="noopener">Message a builder rep in the Builder Construct channel</a> and we\'ll help you out.</p></div>';
+    box.innerHTML = h;
+  }
+
+  function pickId(id, push) {
+    current = id || '';
+    var who = NAMES.filter(function (n) { return n.id === current; })[0];
+    $('who').value = who ? who.name : '';
+    store('tbTracker.me', who ? who.name : '');
+    if (push !== false) history.replaceState(null, '', '#lookup' + (current ? '=' + current : ''));
+    renderLookup();
+  }
+  $('who').addEventListener('change', function () { var m = findByName(this.value); if (m) pickId(m.id); });
+  $('who').addEventListener('input', function () { var m = findByName(this.value); if (m && m.id !== current) pickId(m.id); });
+  $('clear').addEventListener('click', function () { pickId(''); $('who').focus(); });
+
+  // ---------- rankings ----------
+  var sortKey = 'pts', sortDir = -1;
+  var COLS = [
+    { k: 'name', l: 'Player' }, { k: 'rank', l: 'Rank' }, { k: 'pts', l: 'Points', num: 1 }, { k: 'next', l: 'Next rank needs', sm: 1 },
+    { k: 'commission', l: 'Comm.', c: 1, b: 1 }, { k: 'event', l: 'Event', c: 1, b: 1 }, { k: 'portfolio', l: 'Portf.', c: 1, b: 1 }, { k: 'showcase', l: 'Showcase', c: 1, b: 1 },
+    { k: 'ach', l: 'After Arch.', num: 1, sm: 1 }
+  ];
+  function achCount(p) { return [p.masterwright, p.odinsArch, p.journeyman, p.tenKeys, p.professor, p.grand, p.mythic, p.aoa].filter(Boolean).length; }
+  function renderRankings() {
+    var q = $('rq').value.trim().toLowerCase(), rf = $('rr').value;
+    var list = Object.keys(P).map(function (id) { var p = P[id]; p.ach = achCount(p); return p; })
+      .filter(function (p) { return (!q || p.name.toLowerCase().indexOf(q) >= 0) && (!rf || (rf === 'Builder' ? RANKS.indexOf(p.rank) < 0 : p.rank === rf)); });
+    var rv = function (p) { var i = RANKS.indexOf(p.rank); return i; };
+    list.sort(function (a, b) {
+      var x, y;
+      if (sortKey === 'rank') { x = rv(a); y = rv(b); if (x === y) { x = a.pts; y = b.pts; } }
+      else if (sortKey === 'name') { return sortDir * plain(a.name).toLowerCase().localeCompare(plain(b.name).toLowerCase()); }
+      else if (sortKey === 'next') { x = a.next; y = b.next; return sortDir * String(x).localeCompare(String(y)); }
+      else { x = typeof a[sortKey] === 'boolean' ? +a[sortKey] : a[sortKey]; y = typeof b[sortKey] === 'boolean' ? +b[sortKey] : b[sortKey]; }
+      return sortDir * ((x > y) - (x < y)) || plain(a.name).localeCompare(plain(b.name));
+    });
+    var h = '<thead><tr>' + COLS.map(function (c) {
+      var arrow = sortKey === c.k ? (sortDir < 0 ? ' ▾' : ' ▴') : '';
+      return '<th class="' + (c.num ? 'num ' : '') + (c.c ? 'c ' : '') + (c.sm ? 'hide-sm' : '') + '"><button type="button" data-k="' + c.k + '">' + c.l + arrow + '</button></th>';
+    }).join('') + '</tr></thead><tbody>';
+    list.forEach(function (p) {
+      h += '<tr class="click" data-id="' + p.id + '" tabindex="0">' + COLS.map(function (c) {
+        var v = p[c.k];
+        if (c.k === 'rank') v = RANKS.indexOf(p.rank) < 0 ? '' : p.rank;
+        var txt = c.b ? (v ? '<span class="ok">✔</span>' : '') : (c.k === 'pts' ? fmt(v) : (c.k === 'ach' ? (v || '') : esc(c.k === 'name' ? v : v)));
+        return '<td class="' + (c.num ? 'num ' : '') + (c.c ? 'c ' : '') + (c.sm ? 'hide-sm' : '') + '">' + txt + '</td>';
+      }).join('') + '</tr>';
+    });
+    if (!list.length) h += '<tr><td colspan="' + COLS.length + '" class="empty">Nobody matches that search.</td></tr>';
+    h += '</tbody>';
+    $('rtable').innerHTML = h;
+    var all = Object.keys(P).map(function (id) { return P[id]; });
+    $('rcount').textContent = RANKS.slice().reverse().map(function (r) { return r + 's: ' + all.filter(function (p) { return p.rank === r; }).length; }).join('   ·   ') +
+      '   ·   Working toward Mason: ' + all.filter(function (p) { return RANKS.indexOf(p.rank) < 0; }).length + '. Click a player to see their full standing.';
+  }
+  $('rtable').addEventListener('click', function (e) {
+    var b = e.target.closest('th button');
+    if (b) { var k = b.getAttribute('data-k'); if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (k === 'name' || k === 'next') ? 1 : -1; } renderRankings(); return; }
+    var tr = e.target.closest('tr[data-id]'); if (tr) { location.hash = '#lookup=' + tr.getAttribute('data-id'); }
+  });
+  $('rtable').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var tr = e.target.closest('tr[data-id]'); if (tr) location.hash = '#lookup=' + tr.getAttribute('data-id'); } });
+  $('rq').addEventListener('input', renderRankings);
+  $('rr').addEventListener('change', renderRankings);
+
+  // ---------- stats ----------
+  function renderStats() {
+    var rows = (T['Stats'] || []).slice(1), by = {};
+    rows.forEach(function (r) { var s = cell(r, 0); (by[s] = by[s] || []).push(r); });
+    var info = {}; (by.Info || []).forEach(function (r) { info[cell(r, 1)] = cell(r, 2); });
+    var h = '<div style="display:grid;gap:20px">';
+    var upd = parseDate(info.Updated);
+    h += '<p class="help">' + esc(info.Era || setting('Current Era', '')) + (upd ? '  ·  updated ' + esc(upd.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : '') + '</p>';
+    h += '<div class="tiles">' + (by.Overview || []).map(function (r) {
+      return '<div class="tile"><div class="v">' + esc(fmt(r[2])) + '</div><div class="l">' + esc(cell(r, 1)) + '</div><div class="s">' + esc(cell(r, 3)) + '</div></div>';
+    }).join('') + '</div>';
+
+    h += '<div class="grid2">';
+    var ranks = (by.Ranks || []).filter(function (r) { return RANKS.indexOf(cell(r, 1)) >= 0; });
+    h += '<div class="card"><h2>Builders by rank</h2>' + bars(ranks.map(function (r) { return [cell(r, 1), num(r[2])]; }).reverse()) + '</div>';
+    h += '<div class="card"><h2>After Architect achievements earned</h2>' + bars((by.Achievements || []).map(function (r) { return [cell(r, 1), num(r[2])]; })) + '</div>';
+    h += '</div>';
+
+    h += '<div class="grid2">';
+    h += '<div class="card"><h2>Builder Race results</h2>';
+    var races = by.Races || [];
+    if (!races.length) h += '<p class="empty">No races yet this era.</p>';
+    else h += '<ul class="items">' + races.map(function (r) {
+      return '<li><span class="mk">🏁</span><span class="t">' + esc(cell(r, 1)) + '<br><span class="help">' + esc(cell(r, 2)) + '</span></span><span class="d">' + esc(cell(r, 3)) + '</span></li>';
+    }).join('') + '</ul>';
+    h += '</div>';
+    h += '<div class="card"><h2>Submissions by type</h2>' + bars((by.Submissions || []).map(function (r) { return [cell(r, 1).replace(/^Collab: /, ''), num(r[2])]; })) + '</div>';
+    h += '</div>';
+
+    var roster = (by.Roster || []);
+    if (roster.length) {
+      h += '<div class="card"><h2>Ranked builders</h2><div class="grid2" style="gap:12px">';
+      RANKS.slice().reverse().forEach(function (rk) {
+        var names = roster.filter(function (r) { return cell(r, 2) === rk; }).map(function (r) { return esc(cell(r, 1)); });
+        if (names.length) h += '<div><h3 class="sec" style="font-size:15px">' + rk + 's (' + names.length + ')</h3><p style="margin:0;line-height:1.8">' + names.join('  ·  ') + '</p></div>';
+      });
+      h += '</div></div>';
+    }
+    h += '</div>';
+    $('v-stats').innerHTML = h;
+  }
+  function bars(list) {
+    if (!list.length) return '<p class="empty">Nothing yet.</p>';
+    var max = Math.max.apply(null, list.map(function (x) { return x[1]; }).concat([1]));
+    return '<div class="bars">' + list.map(function (x) {
+      return '<div class="r"><span class="lb" title="' + esc(x[0]) + '">' + esc(x[0]) + '</span><span class="tr"><i style="width:' + (x[1] / max * 100).toFixed(1) + '%"></i></span><span class="n">' + fmt(x[1]) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  // ---------- sign-ups ----------
+  function renderSignups() {
+    var h = '<div style="display:grid;gap:16px">';
+    var hoods = {}, order = [];
+    (T['Web Neighborhoods'] || []).forEach(function (r) { var n = cell(r, 0); if (!n) return; if (!hoods[n]) { hoods[n] = []; order.push(n); } hoods[n].push(r); });
+    var open = (T['Web Neighborhoods'] || []).filter(function (r) { return cell(r, 2) === 'Open'; }).length;
+    h += '<div class="card"><h3 class="sec">Bootcamp neighborhoods</h3><p class="help" style="margin-bottom:12px">' + (open ? open + ' plots still open.' : 'Every plot is claimed.') + '</p>';
+    order.forEach(function (n) {
+      h += '<div class="hood"><h3>' + esc(n) + '</h3><div class="plots">' + hoods[n].map(function (r) {
+        var isOpen = cell(r, 2) === 'Open';
+        return '<div class="plot' + (isOpen ? ' open' : '') + '"><b>Plot ' + esc(cell(r, 1)) + '</b><span>' + (isOpen ? 'Open' : esc(plain(cell(r, 3)) || cell(r, 2))) + '</span></div>';
+      }).join('') + '</div></div>';
+    });
+    h += '</div>';
+
+    h += '<div class="grid2">';
+    h += '<div class="card"><h3 class="sec">Best West boards</h3>' + table(['Guild', 'Status', 'Builder'], (T['Web Best West'] || []).filter(function (r) { return cell(r, 0); }).map(function (r) { return [cell(r, 0), cell(r, 1) || 'Open', plain(cell(r, 2))]; })) + '</div>';
+    h += '<div class="card"><h3 class="sec">Boss huts</h3>' + table(['Hut', 'Status', 'Builder'], (T['Web Nexus'] || []).filter(function (r) { return cell(r, 0); }).map(function (r) { return [cell(r, 0), cell(r, 1) || 'Open', plain(cell(r, 2))]; })) + '</div>';
+    h += '</div></div>';
+    $('v-signups').innerHTML = h;
+  }
+  function table(head, rows) {
+    if (!rows.length) return '<p class="empty">Nothing yet.</p>';
+    return '<div class="scroll"><table class="t"><thead><tr>' + head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+
+  // ---------- routing ----------
+  var VIEWS = ['lookup', 'rankings', 'stats', 'signups'];
+  function route() {
+    var hs = location.hash.slice(1), v = hs.split('=')[0];
+    if (VIEWS.indexOf(v) < 0) v = 'lookup';
+    VIEWS.forEach(function (x) { $('v-' + x).hidden = x !== v; });
+    [].forEach.call($('jump').querySelectorAll('a'), function (a) { a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'true' : 'false'); });
+    if (v === 'lookup') {
+      var id = digits(hs.split('=')[1] || '');
+      if (!id && hs.indexOf('=') < 0) { var m = findByName(store('tbTracker.me') || ''); id = m ? m.id : ''; }
+      pickId(id, false);
+    }
+    if (v === 'rankings') renderRankings();
+    if (v === 'stats') renderStats();
+    if (v === 'signups') renderSignups();
+  }
+  window.addEventListener('hashchange', route);
+  function renderAll() { build(); route(); }
+
+  // ---------- load: saved copy first, then the live sheet ----------
+  var cached = null; try { cached = JSON.parse(store('tbTracker.cache2') || 'null'); } catch (e) {}
+  T = (cached && cached.tabs) || window.TRACKER_SNAPSHOT || {};
+  renderAll();
+  var tabs = Object.keys(GIDS).filter(function (k) { return GIDS[k]; });
+  if (!PUBLISHED || !tabs.length) {
+    $('status').textContent = 'Showing a saved copy of the tracker data.';
+    return;
+  }
+  $('status').textContent = 'Loading the latest from the tracker...';
+  Promise.all(tabs.map(function (k) {
+    var url = PUBLISHED + '?gid=' + encodeURIComponent(GIDS[k]) + '&single=true&output=csv';
+    return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { return [k, parseCSV(t)]; });
+  })).then(function (res) {
+    var next = {}; Object.keys(T).forEach(function (k) { next[k] = T[k]; });
+    res.forEach(function (x) { next[x[0]] = x[1]; });
+    var prev = T; T = next;
+    if (!valid()) { T = prev; $('status').textContent = 'A tracker link is pointing at the wrong tab. Showing the last saved copy.'; return; }
+    store('tbTracker.cache2', JSON.stringify({ tabs: T, at: Date.now() }));
+    $('status').textContent = 'Up to date with the tracker.';
+    renderAll();
+  }).catch(function () { $('status').textContent = 'Could not reach the tracker, showing the last saved copy.'; });
+})();
+</script>
+</body>
+</html>

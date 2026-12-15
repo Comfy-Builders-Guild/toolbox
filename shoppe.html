@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Builder Shoppe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="timer-badge.js" defer></script>
+<script src="nav.js" defer></script>
+<style>
+main.wrap { padding-block: 24px 24px; display: grid; gap: 22px; }
+main.wrap > * { min-width: 0; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.jump a { text-decoration: none; font-weight: 700; font-size: 14px; color: var(--ink); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
+.jump a:hover { border-color: var(--teal); }
+.jump a[aria-current="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.jump a .n { opacity: .7; font-weight: 600; margin-left: 4px; }
+.top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.top input { max-width: 320px; }
+.status { font-size: 13px; color: var(--soft); margin: 0; }
+.intro { background: color-mix(in srgb, var(--violet) 12%, var(--card)); border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; font-size: 14px; line-height: 1.6; }
+.intro p { margin: 0 0 8px; } .intro p:last-child { margin: 0; }
+.intro h3 { margin: 4px 0 6px; font-size: 15px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; align-items: start; }
+.it { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid; min-width: 0; }
+.it .pic { display: block; aspect-ratio: 16 / 10; background: var(--code); border: 0; padding: 0; border-radius: 0; cursor: zoom-in; width: 100%; }
+.it .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.it .body { padding: 12px 14px 14px; display: grid; gap: 8px; }
+.it .hd { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.it h3 { margin: 0; font-size: 16px; line-height: 1.3; }
+.it .by { margin: 2px 0 0; font-size: 13px; color: var(--soft); }
+.price { white-space: nowrap; font-weight: 700; font-size: 13px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--teal) 16%, var(--card)); }
+.it .note { margin: 0; color: var(--soft); font-size: 14px; }
+.it .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.it .acts button { font-size: 13px; padding: 7px 12px; }
+.it .acts a { font-size: 13px; font-weight: 600; text-decoration: none; }
+.it pre { margin: 0; white-space: pre-wrap; background: var(--code); border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; font-family: var(--f-mono); font-size: 12px; overflow-wrap: anywhere; }
+.thread { font-weight: 700; font-size: 14px; text-decoration: none; }
+.empty { color: var(--soft); font-size: 14px; margin: 0; }
+dialog { border: 0; padding: 0; background: transparent; max-width: min(1100px, 96vw); }
+dialog::backdrop { background: rgba(0,0,0,.75); }
+dialog img { max-width: 100%; max-height: 86vh; display: block; border-radius: 8px; }
+dialog form { text-align: right; margin-bottom: 6px; }
+</style>
+<script data-goatcounter="https://comfy-builders-guild.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Builders Toolbox</p>
+      <h1>BUILDER SHOPPE</h1>
+    </div>
+    <p class="tagline">Player-made pieces you can bring home to your own builds, plus services and rewards.</p>
+  </div>
+  <nav class="tabs" aria-label="Toolbox" id="sitenav"><div class="wrap"></div></nav>
+  <div class="stripe"></div>
+</header>
+
+<main class="wrap">
+  <nav class="jump" id="tabs" aria-label="Sections"></nav>
+  <div class="top">
+    <input type="search" id="q" placeholder="Search the shoppe" aria-label="Search">
+    <p class="status" id="status"></p>
+  </div>
+  <div class="intro" id="intro"></div>
+  <div class="cards" id="cards"></div>
+</main>
+<dialog id="zoom"><form method="dialog"><button>Close</button></form><img id="zoomimg" alt=""></dialog>
+<div class="toast" id="toast" hidden></div>
+<footer class="wrap site">Made for the Comfy Valheim Builders Guild. This page reads from the Player Tracker. We count page visits, nothing personal.</footer>
+
+<script>
+(function () {
+  // ================= EDIT THIS PART =================
+  // The hidden "Shoppe Data" tab of the Player Tracker, published to the web as CSV.
+  // Same published link as the Quests page uses; only the gid at the end changes. Leave '' to use the saved copy.
+  var CSV_URL = '';
+  var SHOPPE_URL = 'https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/1200934519495213267';
+  var SERVICES_URL = 'https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/1532791719945306266';
+  // Sections in order: the Section name in the sheet, the label, a line about it, and its Discord thread.
+  var SECTIONS = [
+    { id: 'start', label: 'Start here', start: true },
+    { id: 'services', sheet: 'Services', label: 'Services', blurb: 'How to order your Space Farm and other services related to Space Farms.', thread: SERVICES_URL },
+    { id: 'islands', sheet: 'Space Islands', label: 'Space Islands', blurb: 'XL and XXL Space Islands in every biome, with or without the Outer Safety Ring.', thread: 'https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/1532793633387057302/1532793636037591272' },
+    { id: 'decor', sheet: 'Furnishing & Decor', label: 'Furnishing & Decor', blurb: 'Player-made furniture and decor to bring home to your own builds.', thread: 'https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/1531041565357903932/1531041567412846733', byMaker: true },
+    { id: 'larger', sheet: 'Larger Buildings', label: 'Larger Buildings', blurb: 'Bigger player-made builds you can have placed in your world.', byMaker: true },
+    { id: 'rewards', sheet: 'Rewards & Requests', label: 'Rewards & Requests', blurb: 'Claim your rank and achievement rewards, like your Custom Portal or Architect Rewind.', thread: 'https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/1532802389516746752/1532802391639064616' },
+    { id: 'other', sheet: 'Other Requests', label: 'Other Requests', blurb: 'Teach a class, or sign up for the End of Era Build Tour.', thread: 'https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/1570511871910346792/1570511875735560203' }
+  ];
+  // Ticket text for player-made items that don't have their own template in the sheet
+  function orderTicket(item, maker) {
+    return '> **Service:** Builder Shoppe Order\n> **Item(s):** ' + item + (maker ? ' by ' + maker : '') +
+      '\n> **Payment - Gold and/or Voucher Location:** (coordinates or portal tag of the chest)\n> **Delivery Location:** (coordinates or portal tag)\n\n:exclamation:Coordinates must be written out in full - (or portal tag) and preferred directional placement';
+  }
+  var SNAPSHOT = [["Section", "Item", "Made by", "Price", "Notes", "Discord link", "Image link", "Ticket template"], ["Services", "Space Farm - Empty", "", "Free (1 per era)", "No greydwarf spawners", "", "https://comfy-builders-guild.github.io/go/bs_sf_0.png", "> **Service:** E18 Space Farm Program\n> **How many Greydwarf Spawners do you want (0, 1, 2):**\n> **__Animal Level and Pickup Coordinates or portal tag:__**\n> **Boars:**\n> **Wolves:**\n> **Loxen:**\n> :exclamation: Coordinates must be written out in full without the letters XYZ included please - (or portal tag)"], ["Services", "Space Farm - 1 Spawner", "", "Free (1 per era)", "1 greydwarf spawner", "", "https://comfy-builders-guild.github.io/go/bs_sf_1.png", "> **Service:** E18 Space Farm Program\n> **How many Greydwarf Spawners do you want (0, 1, 2):**\n> **__Animal Level and Pickup Coordinates or portal tag:__**\n> **Boars:**\n> **Wolves:**\n> **Loxen:**\n> :exclamation: Coordinates must be written out in full without the letters XYZ included please - (or portal tag)"], ["Services", "Space Farm - 2 Spawners", "", "Free (1 per era)", "2 greydwarf spawners", "", "https://comfy-builders-guild.github.io/go/bs_sf_2.png", "> **Service:** E18 Space Farm Program\n> **How many Greydwarf Spawners do you want (0, 1, 2):**\n> **__Animal Level and Pickup Coordinates or portal tag:__**\n> **Boars:**\n> **Wolves:**\n> **Loxen:**\n> :exclamation: Coordinates must be written out in full without the letters XYZ included please - (or portal tag)"], ["Services", "Workstation Delivery", "", "Stone Cutter 150g, Forge 150g, Black Forge 1500g", "Delivered to your location; floating or underground within reason. Black Forge requires a Yagluth kill and is available starting week 2.", "", "https://comfy-builders-guild.github.io/go/bs_crafting_benches.png", "> **Service:** Crafting Station Delivery\n> **Crafting Station(s) - Stone Cutter, Forge, Black Forge:**\n> :exclamation:Note: Black Forge is only available starting Week 2\n> **Location (Portal Tag or Coordinates):**\n> **Payment Location or Mason Voucher (Portal Tag or Coordinates):**\n>\n> :exclamation:Coordinates must be written out in full - (or portal tag)"], ["Services", "GD Spawner Add/Remove", "", "1000g", "Add or remove a greydwarf nest on your space farm.", "", "https://comfy-builders-guild.github.io/go/bs_gd_spawner.png", "```> **Service:** Grey Dwarf Spawner Add/Aemove Service\n> **Remove or Add?:** \n> **How Many?:**\n> **Location of Payment:** \n> **Any special placement requests for added spawners?:**```"], ["Services", "Animal Transport", "", "1000g", "After your free transport each era.", "", "https://comfy-builders-guild.github.io/go/bs_animal_transport.png", "```> **Service:** Space Animal Transport Program\n> *__Animal Level and either Zonescouter Pickup Coordinates or a Portal Tag must be included.__*\n> **Boars:**\n> **Wolves:**\n> **Loxen:**\n> **Moose:**```"], ["Services", "Draugr Spawner", "", "1000g", "Available starting week 2.", "", "https://comfy-builders-guild.github.io/go/bs_draugr_spawner.png", "```> **Service:** Skeleton/Drauger Piles\n> **Skeleton Spawners (0, 1):**\n> **Draugr Spawners (0, 1):**```"], ["Services", "Skelly Spawner", "", "1000g", "Available starting week 2.", "", "https://comfy-builders-guild.github.io/go/bs_skelly_spawner.png", "```> **Service:** Skeleton/Drauger Piles\n> **Skeleton Spawners (0, 1):**\n> **Draugr Spawners (0, 1):**```"], ["Space Islands", "Space Island", "", "XL 3000g, XXL 5000g", "Pick the outer safety ring biome, and add the biome enhancement to match it if you like. Black or green ground (max 5 per player). The Discord thread has pictures of every option.", "", "", "> **Service:** Space Island\n> **Size - XXL or XL:**\n> **Outer Safety Ring Design - Meadows, Black Forest, Swamp, Mountains, Plains, Mistlands or Ashlands:**\n>  **Extra Biome Enhancement to match your Outer Safety Ring (OSR) design - Yes/No:**\n> **Black or Green (max 5/player) Island:**\n> :exclamation:**Payment Location or Mason Voucher (Portal Tag or Coordinates):**\n>\n> :exclamation:Coordinates must be written out in full - (or portal tag)"], ["Rewards & Requests", "Architect Rewind Save", "", "Reward", "Only for players who reached Architect this era, and only after the announcement that the Builder Shoppe is taking these. You only get one save, so wait until you're done changing your build.", "", "https://comfy-builders-guild.github.io/go/bs_architect_rewind_save.png", "> - What Build would you like to have copied?\n> - Please provide Co-ordinates (this is preferred), or a Portal tag to the build (Veterans please use the XYZ Coordinates):\n> - Do you have any special instructions?\n> - Are there any Items/parts of the build which you purchased at an Auction? If so, let us know what they are.\n> - Are there any Creator Shop items present (incl God-healthed items)? If so, let us know what they are.\n> - Is the \"Pickable plant package\" included in the rewind if so which one?\n> - How many bee hives are in your build (5 are allowed):\n> - Are there any Bees 'n Trees purchases present? If so, let us know what they are."], ["Rewards & Requests", "Architect Rewind", "", "Reward", "For 2nd era Architects and up. Read the rules first and be aware of the time and biome restrictions. Pickables are no longer included as part of the rewind placement; open a Creator Shop ticket to order your pickables.", "", "https://comfy-builders-guild.github.io/go/bs_architect_rewind.png", "> **Service:** Architect Rewind\n> **Which Era is the Rewind from:**\n> **Coordinates or Portal Tag:**\n> **Pickables in your rewind - Remove them, or keep them as decoration (they won't drop anything):**\n> **Your Boss Kill progress:**\n\n:exclamation:Coordinates must be written out in full - (or portal tag) and preferred directional placement"], ["Rewards & Requests", "Boss Stone of Choice", "", "Reward", "The Journeyman's Endeavor reward.", "", "https://comfy-builders-guild.github.io/go/bs_boss_stone.png", "> **Service:** Boss Stone\n> **What Boss Stone do you want:**\n> **Location (Coordinates or Portal Tag):**\n> **Boss Stone Type (Fader, Moder, etc):**\n> **Preferred Orientation (Toward the ocean, the direction this sign is pointing, an arrow, etc:**\n> :exclamation:Coordinates must be written out in full - (or portal tag)"], ["Rewards & Requests", "+6 Lava Lamp", "", "Reward", "Requires Architect rank this era. We can place a new lamp or upgrade one you have.", "", "https://comfy-builders-guild.github.io/go/bs_lava_lamp.png", "> **Service:** Lava Lamp Upgrade\n> **Location (Coordinates or Portal Tag):**\n> **Preferred Spot (On a table, under the floor, etc):**\n>\n> :exclamation:Coordinates must be written out in full - (or portal tag)\n> We can place a Lava Lamp for you, or upgrade an existing Lamp!\n> ## Please Provide Photos lamp location or where you want it placed"], ["Rewards & Requests", "Unique Hammer Tag", "", "Reward", "The Professor of Architects reward. All tags must be closed.", "", "https://comfy-builders-guild.github.io/go/bs_unique_hammer_tag.png", "> **Service:** Unique Hammer tag\n> **Text:** Wishes of a style font and color OR a prefabricated text with color codes and font\n> - :exclamation:**Note:** All tags must be closed.  We cannot process requests with open tags."], ["Rewards & Requests", "Apple Statue Placement", "", "Reward", "The Professor of Architects reward.", "", "https://comfy-builders-guild.github.io/go/bs_apple_statue.png", "> **Service:** Apple Statue Placement\n> **Delivery Location:** (coordinates or portal tag)\n\n:exclamation:Coordinates must be written out in full - (or portal tag) and preferred directional placement"], ["Other Requests", "Request to Teach a Class", "", "", "", "", "", "Request to Teach a Class\n> **Topic:**\n> **Location:**\n> **Duration:**\n> **Date:**"], ["Other Requests", "End of Era Build Tour", "", "", "Submit only after the announcement that the Builder Shoppe is taking these.", "", "", "> **# End of Era Build Tour Request**\n> **Coordinates or Portal Tag**:\n> -# **We prefer that you provide coordinates for the location of your build. If you are a vanilla player, you can give us a portal tag instead**\n> **Do you have a name for your build?**:\n> **Any special instructions about placement of our end of era portals?**:"], ["Furnishing & Decor", "Blue Tree", "Ana", "500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531046501437014107", "https://comfy-builders-guild.github.io/go/bs_ana_bluetree.png", ""], ["Furnishing & Decor", "Green Tree", "Ana", "500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531046501437014107", "https://comfy-builders-guild.github.io/go/bs_ana_greentree.png", ""], ["Furnishing & Decor", "Magenta Tree", "Ana", "500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531046501437014107", "https://comfy-builders-guild.github.io/go/bs_ana_magentatree.png", ""], ["Furnishing & Decor", "Orange Tree", "Ana", "500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531046501437014107", "https://comfy-builders-guild.github.io/go/bs_ana_orangetree.png", ""], ["Furnishing & Decor", "Pink Tree", "Ana", "500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531046501437014107", "https://comfy-builders-guild.github.io/go/bs_ana_pinktree.png", ""], ["Furnishing & Decor", "Couch", "Ana", "1000g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531042596774875157", "https://comfy-builders-guild.github.io/go/bs_ana_couch1.png", ""], ["Furnishing & Decor", "Organ", "Ana", "2000g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531042684737949798", "https://comfy-builders-guild.github.io/go/bs_ana_organ1.png", ""], ["Furnishing & Decor", "Piano", "Ana", "2000g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531045562307313714", "https://comfy-builders-guild.github.io/go/bs_ana_piano1.png", ""], ["Furnishing & Decor", "Bookshelf 1", "Cats for Freya", "100g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1533518676907528242", "https://comfy-builders-guild.github.io/go/bs_cats_bookshelf1.png", ""], ["Furnishing & Decor", "Bookshelf 2", "Cats for Freya", "100g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1533518676907528242", "https://comfy-builders-guild.github.io/go/bs_cats_bookshelf2.png", ""], ["Furnishing & Decor", "Bookshelf 3", "Cats for Freya", "100g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1533518676907528242", "https://comfy-builders-guild.github.io/go/bs_cats_bookshelf3.png", ""], ["Furnishing & Decor", "Apple Tree", "Dahira", "1500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531046605179060306", "https://comfy-builders-guild.github.io/go/bs_dahira_apple_tree.png", ""], ["Furnishing & Decor", "Armoire", "Dahira", "750g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531045904885350482", "https://comfy-builders-guild.github.io/go/bs_dahira_armoire.png", ""], ["Furnishing & Decor", "Fairy Tree", "Dahira", "1000g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531046921819525131", "https://comfy-builders-guild.github.io/go/bs_dahira_fairy_tree.png", ""], ["Furnishing & Decor", "Bookshelf (1 Side)", "Ditseey", "250g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531042374330089684", "https://comfy-builders-guild.github.io/go/bs_ditseey_bookshelf.png", ""], ["Furnishing & Decor", "Bookshelf (Full)", "Ditseey", "500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531042374330089684", "https://comfy-builders-guild.github.io/go/bs_ditseey_bookshelf.png", ""], ["Furnishing & Decor", "Flower Bed", "Gigi", "500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531046817297338549", "https://comfy-builders-guild.github.io/go/bs_gigi_flower_bed.png", ""], ["Furnishing & Decor", "Happy Bee", "Holyhell", "3000g", "", "", "https://comfy-builders-guild.github.io/go/bs_holyhell_happybee.png", ""], ["Furnishing & Decor", "Compact Cooking Station", "Jogo", "1000g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531046115380564120", "https://comfy-builders-guild.github.io/go/bs_jogo_compact_cooking_station.png", ""], ["Furnishing & Decor", "Compact Workstation", "Jogo", "1500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531045648567373934", "https://comfy-builders-guild.github.io/go/bs_jogo_compact_workstation.png", ""], ["Furnishing & Decor", "Double Bed", "Jogo", "500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531046012716847186", "https://comfy-builders-guild.github.io/go/bs_jogo_double_bed.png", ""], ["Furnishing & Decor", "Hot Tub", "Jogo", "2000g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531045818428293314", "https://comfy-builders-guild.github.io/go/bs_jogo_hottub.png", ""], ["Furnishing & Decor", "Arrow Chandelier", "Softstyles", "2500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531047241932869774", "https://comfy-builders-guild.github.io/go/bs_softy_arrow_chandelier1.png", ""], ["Furnishing & Decor", "Chandelier (Cores)", "Softstyles", "5000g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531042831659962418", "https://comfy-builders-guild.github.io/go/bs_softy_chandelier_cores1.png", ""], ["Furnishing & Decor", "Flower", "Softstyles", "2500g", "", "", "https://comfy-builders-guild.github.io/go/bs_softy_flower.png", ""], ["Furnishing & Decor", "Hanging Lamp", "Softstyles", "250g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531047065398808768", "https://comfy-builders-guild.github.io/go/bs_softy_hanging_lamp.png", ""], ["Furnishing & Decor", "Lamp", "Softstyles", "500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531047065398808768", "https://comfy-builders-guild.github.io/go/bs_softy_lamp.png", ""], ["Furnishing & Decor", "Lounge", "Softstyles", "1000g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531042479418118247", "https://comfy-builders-guild.github.io/go/bs_softy_lounge.png", ""], ["Furnishing & Decor", "Small Fountain", "Softstyles", "500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531046702063157378", "https://comfy-builders-guild.github.io/go/bs_softy_pond.png", ""], ["Furnishing & Decor", "Study", "Ditseey", "1000g", "", "", "https://comfy-builders-guild.github.io/go/bs_ditseey_study1.png", ""], ["Furnishing & Decor", "Study", "Softstyles", "500g", "", "https://discord.com/channels/820120530107367435/1531041565357903932/1531045441763020946", "https://comfy-builders-guild.github.io/go/bs_softy_study1.png", ""], ["Larger Buildings", "Greenhouse", "Artemis", "1000g", "", "", "https://comfy-builders-guild.github.io/go/bs_arty_greenhouse.png", ""], ["Larger Buildings", "House", "Artemis", "5000g", "", "", "https://comfy-builders-guild.github.io/go/bs_arty_house.png", ""], ["Larger Buildings", "Gazebo", "Cats for Freya", "750g", "", "", "https://comfy-builders-guild.github.io/go/bs_cats_gazebo.png", ""], ["Larger Buildings", "Greenhouse", "Cats for Freya", "1000g", "", "", "https://comfy-builders-guild.github.io/go/bs_cats_greenhouse.png", ""], ["Larger Buildings", "House", "Cats for Freya", "10000g", "", "", "https://comfy-builders-guild.github.io/go/bs_cats_house.png", ""], ["Larger Buildings", "Pergola", "Ditseey", "2500g", "", "", "https://comfy-builders-guild.github.io/go/bs_ditseey_pergola.png", ""], ["Larger Buildings", "Floating Study", "Softstyles", "10000g", "", "", "https://comfy-builders-guild.github.io/go/bs_softy_floating_study.png", ""]];
+  // ==================================================
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var tt; function toast(m) { var el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(tt); tt = setTimeout(function () { el.hidden = true; }, 2600); }
+  function copy(text, done) {
+    var fb = function () { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); toast(ok ? done : 'Could not copy. Select the text and copy it yourself.'); };
+    try { navigator.clipboard.writeText(text).then(function () { toast(done); }, fb); } catch (e) { fb(); }
+  }
+  function parseCSV(text) {
+    var rows = [], row = [], f = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+      else if (c !== '\r') f += c;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+
+  var ITEMS = [], tab = 'start', openId = null;
+  function load(rows) {
+    var head = (rows[0] || []).map(function (h) { return String(h).trim().toLowerCase(); });
+    var c = function (n) { return head.indexOf(n); };
+    if (c('section') < 0 || c('item') < 0) return false;
+    ITEMS = rows.slice(1).map(function (r, i) {
+      var g = function (n) { return c(n) < 0 ? '' : String(r[c(n)] || '').trim(); };
+      return { id: 's' + i, section: g('section'), name: g('item'), maker: g('made by'), price: g('price'), notes: g('notes'), discord: g('discord link'), img: g('image link'), ticket: String(r[c('ticket template')] || '').trim() };
+    }).filter(function (x) { return x.name && x.section; });
+    ITEMS.forEach(function (x) { if (!x.ticket && x.maker) x.ticket = orderTicket(x.name, x.maker); });
+    return true;
+  }
+  function secOf(id) { return SECTIONS.filter(function (s) { return s.id === id; })[0] || SECTIONS[0]; }
+  function itemsFor(s) { return s.start ? [] : ITEMS.filter(function (x) { return x.section === s.sheet; }); }
+
+  function render() {
+    var s = secOf(tab);
+    $('tabs').innerHTML = SECTIONS.map(function (x) {
+      var n = itemsFor(x).length;
+      return '<a href="#' + x.id + '" data-tab="' + x.id + '" aria-current="' + (x.id === tab) + '">' + esc(x.label) + (n ? '<span class="n">' + n + '</span>' : '') + '</a>';
+    }).join('');
+    $('q').closest('.top').querySelector('input').hidden = !!s.start;
+    if (s.start) {
+      $('intro').innerHTML = '<p>Welcome to the Builder Shoppe! Every piece here was built by a Comfy player, and the best way to appreciate them is to come see them in person. Reach the shoppe through the portal at Builder HQ.</p>' +
+        '<p>To buy something, open a Builder Shoppe ticket in Discord with the item and where you\'d like it placed. Each item below has a <b>Copy ticket text</b> button so you can paste it right in. <a class="thread" href="' + SHOPPE_URL + '" target="_blank" rel="noopener">Open the Builder Shoppe in Discord ↗</a></p>';
+      $('cards').innerHTML =
+        '<div class="intro" style="grid-column:1/-1"><h3>What are Space Farms?</h3>' +
+        '<p>Space Farms are free plots of land we place "in space," off the mainland, to pull the laggiest stuff out of the actual game world. Breeders, spawners, and other performance killers live out there instead of clogging up where everyone\'s playing. Less lag for the whole server, and your own private plot to work with. Everyone wins.</p>' +
+        '<p>Your farm can come completely empty, or with greydwarf spawners for a steady source of wood, stone, and other greydwarf drops for building your dream base. You\'ll want an auto-killer set up: build one yourself, or ask a fellow builder for help in builder-construct.</p>' +
+        '<p>We also highly encourage keeping animal breeders on your space farm. Your animals can be magically transported out to your farm so breeders aren\'t lagging up the mainland. Every player gets one free animal transport per era, so we recommend boxing up your boars, wolves, and lox and moving them all at once. Any other animal transport costs 1000g.</p>' +
+        '<h3>How to order your Space Farm</h3>' +
+        '<p>Your space farm is free. In the builder-shoppe channel on Discord, click Open a Builder Shop Request. Then open the Builder Shoppe - Services thread, copy the Space Farm template, paste it into your request, fill it out, and hit enter. We\'ll take it from there.</p>' +
+        '<p><a class="thread" href="' + SERVICES_URL + '" target="_blank" rel="noopener">Open the Builder Shoppe - Services thread ↗</a></p></div>' +
+        SECTIONS.filter(function (x) { return !x.start; }).map(function (x) {
+          return '<a class="it" href="#' + x.id + '" style="text-decoration:none;color:inherit"><div class="body"><h3>' + esc(x.label) + ' ➜</h3><p class="note">' + esc(x.blurb) + '</p></div></a>';
+        }).join('');
+      return;
+    }
+    $('intro').innerHTML = '<p>' + esc(s.blurb) + (s.thread ? ' <a class="thread" href="' + s.thread + '" target="_blank" rel="noopener">Open the ' + esc(s.label) + ' thread in Discord ↗</a>' : '') + '</p>';
+    var term = $('q').value.trim().toLowerCase();
+    var list = itemsFor(s).filter(function (x) { return !term || (x.name + ' ' + x.maker + ' ' + x.notes).toLowerCase().indexOf(term) >= 0; });
+    if (s.byMaker) list.sort(function (a, b) { return a.maker.localeCompare(b.maker) || a.name.localeCompare(b.name); });
+    if (!list.length) { $('cards').innerHTML = '<p class="empty">' + (term ? 'Nothing matches that search.' : 'Nothing here yet this era.') + '</p>'; return; }
+    $('cards').innerHTML = list.map(function (x) {
+      var open = openId === x.id;
+      return '<article class="it" data-id="' + x.id + '">' +
+        (x.img ? '<button type="button" class="pic" data-act="zoom" aria-label="See ' + esc(x.name) + ' full size"><img src="' + esc(x.img) + '" alt="' + esc(x.name) + '" loading="lazy"></button>' : '') +
+        '<div class="body"><div class="hd"><div><h3>' + esc(x.name) + '</h3>' + (x.maker ? '<p class="by">Made by ' + esc(x.maker) + '</p>' : '') + '</div>' +
+        (x.price ? '<span class="price">' + esc(x.price) + '</span>' : '') + '</div>' +
+        (x.notes ? '<p class="note">' + esc(x.notes) + '</p>' : '') +
+        '<div class="acts">' + (x.ticket ? '<button type="button" data-act="copy" class="primary">Copy ticket text</button><button type="button" data-act="see" aria-expanded="' + open + '">' + (open ? 'Hide' : 'Preview') + '</button>' : '') +
+        (/^https:\/\//.test(x.discord) ? '<a href="' + esc(x.discord) + '" target="_blank" rel="noopener">See it on Discord ↗</a>' : '') + '</div>' +
+        (open && x.ticket ? '<pre>' + esc(x.ticket) + '</pre>' : '') + '</div></article>';
+    }).join('');
+  }
+
+  $('tabs').addEventListener('click', function (e) {
+    var a = e.target.closest('a'); if (!a) return; e.preventDefault();
+    tab = a.dataset.tab; openId = null; $('q').value = '';
+    try { history.replaceState(null, '', '#' + tab); } catch (x) {}
+    render(); window.dispatchEvent(new Event('hashchange'));
+  });
+  $('cards').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var x = ITEMS.filter(function (i) { return i.id === b.closest('.it').dataset.id; })[0]; if (!x) return;
+    if (b.dataset.act === 'copy') copy(x.ticket, 'Copied. Paste it into your Builder Shoppe ticket and fill it in.');
+    else if (b.dataset.act === 'see') { openId = openId === x.id ? null : x.id; render(); }
+    else if (b.dataset.act === 'zoom' && $('zoom').showModal) { $('zoomimg').src = x.img; $('zoomimg').alt = x.name; $('zoom').showModal(); }
+  });
+  $('zoom').addEventListener('click', function (e) { if (e.target === $('zoom')) $('zoom').close(); });
+  $('q').addEventListener('input', render);
+  window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h && h !== tab) { tab = secOf(h).id; openId = null; render(); } });
+  tab = secOf(location.hash.slice(1)).id;
+
+  var cached = null; try { cached = JSON.parse(store('tbShoppe.cache') || 'null'); } catch (e) {}
+  load(cached && cached.rows ? cached.rows : SNAPSHOT);
+  render();
+  if (!CSV_URL) { $('status').textContent = 'Showing a saved copy of the shoppe.'; return; }
+  $('status').textContent = 'Loading the latest from the tracker...';
+  fetch(CSV_URL, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (txt) {
+    var rows = parseCSV(txt);
+    if (!load(rows)) { $('status').textContent = 'The shoppe link is not pointing at the Shoppe Data tab. Showing the last saved copy.'; load(cached && cached.rows ? cached.rows : SNAPSHOT); render(); return; }
+    store('tbShoppe.cache', JSON.stringify({ rows: rows, at: Date.now() }));
+    $('status').textContent = 'Up to date with the Player Tracker.';
+    render();
+  }).catch(function () { $('status').textContent = 'Could not reach the tracker, showing the last saved copy.'; });
+})();
+</script>
+</body>
+</html>
