@@ -146,15 +146,16 @@ window.addEventListener('DOMContentLoaded', function () {
   // Use the newest data the tracker page saved, else the saved copy that ships with the site
   var T = null; try { T = (JSON.parse(store('tbTracker.cache2') || 'null') || {}).tabs; } catch (e) {}
   T = T || window.TRACKER_SNAPSHOT || {};
+  function nice(n) { return n && n.normalize ? n.replace(/[ᴬ-ᶿʰ-˿⁰-₟ᴀ-ᴫғʀᴏ]+.*$/, '').replace(/[\s,.:;\-]+$/, '').normalize('NFKC').trim() || n : n; }
   var names = (T['Web Player Names'] || []).filter(function (r) { return r[0] && r[1]; });
-  $('names').innerHTML = names.map(function (r) { return '<option value="' + esc(r[1]) + '">'; }).join('');
-  function find(v) { v = String(v || '').trim().toLowerCase(); return names.filter(function (r) { return r[1].toLowerCase() === v; })[0]; }
+  $('names').innerHTML = names.map(function (r) { return '<option value="' + esc(nice(r[1])) + '">'; }).join('');
+  function find(v) { v = String(v || '').trim().toLowerCase(); return names.filter(function (r) { return r[1].toLowerCase() === v || nice(r[1]).toLowerCase() === v; })[0]; }
   var me = find(store('tbTracker.me'));
   if (me) {
     var rank = (T['Web Rankings'] || []).filter(function (r) { return r[0] === me[0]; })[0];
-    $('hello').textContent = 'Welcome back, ' + me[1];
+    $('hello').textContent = 'Welcome back, ' + nice(me[1]);
     $('hellosub').textContent = rank ? ((['Mason', 'Contractor', 'Architect'].indexOf(rank[3]) >= 0 ? rank[3] : 'Working toward Mason') + '  ·  ' + fmt(rank[4]) + ' builder points' + (rank[21] ? '  ·  Next: ' + rank[21] : '')) : 'No points yet this era.';
-    $('who').value = me[1];
+    $('who').value = nice(me[1]);
   }
   $('find').addEventListener('submit', function (e) {
     e.preventDefault();

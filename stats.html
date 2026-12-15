@@ -149,7 +149,7 @@ main.wrap { padding-block: 24px 28px; display: grid; gap: 18px; }
 
   if (!STATS_URL) { $('status').textContent = 'Stats aren\'t connected yet. Check back soon.'; return; }
   fetch(STATS_URL, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.text(); })
-    .then(function (t) { show(csv(t)); })
+    .then(function (t) { show(csv(t).map(function (r) { return r.map(function (v) { return v && v.normalize ? v.normalize('NFKC') : v; }); })); })
     .catch(function () { $('status').textContent = 'Couldn\'t reach the stats right now. Try again in a bit.'; });
 })();
 </script>

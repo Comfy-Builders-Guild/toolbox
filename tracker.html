@@ -148,9 +148,9 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
   var PUBLISHED = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ95at4BI6JsdUj-ks8MbXJYq_B5hWNVNT6wGfeg3nXL3tF5kE0e2dOxJYzEPMH95O6vnXiar-36d77/pub';
   // Each tab's gid: open the tab in the sheet and copy the number after "#gid=" in the address bar.
   var GIDS = {
-    'Web Player Names': '', 'Web Rankings': '', 'Web Points': '', 'Web Multi-Era': '', 'Web AoA': '',
-    'Web Space Farms': '', 'Web Space Islands': '', 'Web Neighborhoods': '', 'Web Best West': '', 'Web Nexus': '',
-    'Staff Settings': ''
+    'Web Player Names': '1113137322', 'Web Rankings': '245982159', 'Web Points': '1342953258', 'Web Multi-Era': '1661359132', 'Web AoA': '1845506589',
+    'Web Space Farms': '1453326997', 'Web Space Islands': '67078297', 'Web Neighborhoods': '267217878', 'Web Best West': '826892498', 'Web Nexus': '1104384822',
+    'Staff Settings': '985158730'
   };
   var HELP_URL = 'https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/820123964185116672';
   // Ranks in order. "Builder" is the starting point, not a rank.
@@ -168,8 +168,11 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
   function plain(name) { // drop the decorative small letters players add after their name
     var s = String(name || '').replace(/[ᴬ-ᶿʰ-˿⁰-₟ᴀ-ᴫғʀᴏ]+.*$/, '').trim();
     s = s.replace(/[\s,.:;\-]+$/, '');
-    return s || String(name || '');
+    s = s || String(name || '');
+    // fancy "font" letters (like 𝓭𝓲𝓽𝓼𝓮𝓮𝔂) are special symbols; turn them back into regular letters
+    return s.normalize ? s.normalize('NFKC').replace(/\s+/g, ' ').trim() : s;
   }
+  function key(name) { var s = plain(name); return (s.replace(/^[^A-Za-z0-9]+/, '') || s).toLowerCase(); }
 
   function parseCSV(text) {
     var rows = [], row = [], f = '', q = false;
@@ -217,11 +220,11 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
       var id = digits(cell(r, 0)), n = cell(r, 1); if (!id || !n || seen[id]) return; seen[id] = 1; NAMES.push({ id: id, name: n });
     });
     Object.keys(P).forEach(function (id) { if (!seen[id]) { seen[id] = 1; NAMES.push({ id: id, name: P[id].name }); } });
-    NAMES.sort(function (a, b) { return plain(a.name).toLowerCase().localeCompare(plain(b.name).toLowerCase()); });
+    NAMES.sort(function (a, b) { return key(a.name).localeCompare(key(b.name)); });
     var era = setting('Current Era', '');
     $('tagline').textContent = 'Your rank, points, achievements and submissions' + (era ? ' for ' + era : ' this era') + '.';
     var dl = $('names'); dl.innerHTML = '';
-    NAMES.forEach(function (n) { var o = document.createElement('option'); o.value = n.name; dl.appendChild(o); });
+    NAMES.forEach(function (n) { var o = document.createElement('option'); o.value = plain(n.name); dl.appendChild(o); });
   }
   function valid() { return (T['Web Rankings'] || []).length > 0 && (T['Staff Settings'] || []).some(function (r) { return cell(r, 0) === 'Current Era'; }); }
 
@@ -250,7 +253,7 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
     var h = '<div class="grid2">';
 
     // Rank card
-    h += '<div class="card hero"><p class="name">' + esc(name) + '</p>';
+    h += '<div class="card hero"><p class="name">' + esc(plain(name)) + '</p>';
     if (!p) {
       h += '<p class="next">No ' + esc(era) + ' points yet. Your first approved submission will show up here.</p>';
     } else {
@@ -334,7 +337,7 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
   function pickId(id, push) {
     current = id || '';
     var who = NAMES.filter(function (n) { return n.id === current; })[0];
-    $('who').value = who ? who.name : '';
+    $('who').value = who ? plain(who.name) : '';
     store('tbTracker.me', who ? who.name : '');
     if (push !== false) history.replaceState(null, '', '#lookup' + (current ? '=' + current : ''));
     renderLookup();
@@ -354,15 +357,15 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
   function renderRankings() {
     var q = $('rq').value.trim().toLowerCase(), rf = $('rr').value;
     var list = Object.keys(P).map(function (id) { var p = P[id]; p.ach = achCount(p); return p; })
-      .filter(function (p) { return (!q || p.name.toLowerCase().indexOf(q) >= 0) && (!rf || (rf === 'Builder' ? RANKS.indexOf(p.rank) < 0 : p.rank === rf)); });
+      .filter(function (p) { return (!q || plain(p.name).toLowerCase().indexOf(q) >= 0 || p.name.toLowerCase().indexOf(q) >= 0) && (!rf || (rf === 'Builder' ? RANKS.indexOf(p.rank) < 0 : p.rank === rf)); });
     var rv = function (p) { var i = RANKS.indexOf(p.rank); return i; };
     list.sort(function (a, b) {
       var x, y;
       if (sortKey === 'rank') { x = rv(a); y = rv(b); if (x === y) { x = a.pts; y = b.pts; } }
-      else if (sortKey === 'name') { return sortDir * plain(a.name).toLowerCase().localeCompare(plain(b.name).toLowerCase()); }
+      else if (sortKey === 'name') { return sortDir * key(a.name).localeCompare(key(b.name)); }
       else if (sortKey === 'next') { x = a.next; y = b.next; return sortDir * String(x).localeCompare(String(y)); }
       else { x = typeof a[sortKey] === 'boolean' ? +a[sortKey] : a[sortKey]; y = typeof b[sortKey] === 'boolean' ? +b[sortKey] : b[sortKey]; }
-      return sortDir * ((x > y) - (x < y)) || plain(a.name).localeCompare(plain(b.name));
+      return sortDir * ((x > y) - (x < y)) || key(a.name).localeCompare(key(b.name));
     });
     var h = '<thead><tr>' + COLS.map(function (c) {
       var arrow = sortKey === c.k ? (sortDir < 0 ? ' ▾' : ' ▴') : '';
@@ -372,7 +375,7 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
       h += '<tr class="click" data-id="' + p.id + '" tabindex="0">' + COLS.map(function (c) {
         var v = p[c.k];
         if (c.k === 'rank') v = RANKS.indexOf(p.rank) < 0 ? '' : p.rank;
-        var txt = c.b ? (v ? '<span class="ok">✔</span>' : '') : (c.k === 'pts' ? fmt(v) : (c.k === 'ach' ? (v || '') : esc(c.k === 'name' ? v : v)));
+        var txt = c.b ? (v ? '<span class="ok">✔</span>' : '') : (c.k === 'pts' ? fmt(v) : (c.k === 'ach' ? (v || '') : esc(c.k === 'name' ? plain(v) : v)));
         return '<td class="' + (c.num ? 'num ' : '') + (c.c ? 'c ' : '') + (c.sm ? 'hide-sm' : '') + '">' + txt + '</td>';
       }).join('') + '</tr>';
     });
