@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Player Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="timer-badge.js" defer></script>
 <script src="nav.js" defer></script>
@@ -18,7 +18,7 @@ main.wrap > *, .grid2 > * { min-width: 0; }
 .jump { display: flex; flex-wrap: wrap; gap: 8px; }
 .jump a { text-decoration: none; font-weight: 700; font-size: 14px; color: var(--ink); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
 .jump a:hover { border-color: var(--teal); }
-.jump a[aria-current="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.jump a[aria-current="true"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
 .status { font-size: 13px; color: var(--soft); margin: 0; }
 .testnote { background: color-mix(in srgb, var(--warn) 14%, var(--card)); border: 1px solid var(--line); border-radius: 9px; padding: 10px 14px; font-size: 14px; margin: 0; }
 .pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; max-width: 560px; }
@@ -101,7 +101,6 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
   <nav class="jump" id="jump" aria-label="Sections">
     <a href="#lookup">Look up a builder</a>
     <a href="#rankings">Rankings</a>
-    <a href="#stats">Guild stats</a>
     <a href="#signups">Sign-ups</a>
   </nav>
   <p class="status" id="status"></p>
@@ -146,12 +145,12 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
   // The Builders Guild Player Data sheet, published to the web (File > Share > Publish to web).
   // Paste the link Google gives you, up to and including "/pub". Leave '' to use the saved copy.
   // Only publish the tabs listed below. The Web tabs swap Discord IDs for a player number.
-  var PUBLISHED = '';
+  var PUBLISHED = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ95at4BI6JsdUj-ks8MbXJYq_B5hWNVNT6wGfeg3nXL3tF5kE0e2dOxJYzEPMH95O6vnXiar-36d77/pub';
   // Each tab's gid: open the tab in the sheet and copy the number after "#gid=" in the address bar.
   var GIDS = {
     'Web Player Names': '', 'Web Rankings': '', 'Web Points': '', 'Web Multi-Era': '', 'Web AoA': '',
     'Web Space Farms': '', 'Web Space Islands': '', 'Web Neighborhoods': '', 'Web Best West': '', 'Web Nexus': '',
-    'Staff Settings': '', 'Stats': ''
+    'Staff Settings': ''
   };
   var HELP_URL = 'https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/820123964185116672';
   // Ranks in order. "Builder" is the starting point, not a rank.
@@ -473,6 +472,7 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
   var VIEWS = ['lookup', 'rankings', 'stats', 'signups'];
   function route() {
     var hs = location.hash.slice(1), v = hs.split('=')[0];
+    if (v === 'stats') { location.replace('stats.html'); return; }
     if (VIEWS.indexOf(v) < 0) v = 'lookup';
     VIEWS.forEach(function (x) { $('v-' + x).hidden = x !== v; });
     [].forEach.call($('jump').querySelectorAll('a'), function (a) { a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'true' : 'false'); });

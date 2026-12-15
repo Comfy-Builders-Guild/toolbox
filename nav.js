@@ -6,7 +6,7 @@
     { label: 'My Progress', items: [
       { label: 'Look up a builder', href: 'tracker.html#lookup', note: 'Your rank, points and submissions' },
       { label: 'Rankings', href: 'tracker.html#rankings', note: 'Every builder this era' },
-      { label: 'Guild stats', href: 'tracker.html#stats', note: 'Totals, races and achievements' },
+      { label: 'Guild Stats', href: 'stats.html', note: 'Totals, races and achievements' },
       { label: 'Ranks & Rewards', href: 'ranks.html', note: 'What each rank takes and earns' }
     ] },
     { label: 'Earn Points', items: [
@@ -25,7 +25,7 @@
     { label: 'Builder Shoppe', href: 'shoppe.html' },
     { label: 'Build Tools', items: [
       { label: 'Projects', href: 'projects.html', note: 'Timer, materials, instances, comfort' },
-      { label: 'Signs', href: 'signs.html', note: 'Sign text colors and styles' },
+      { label: 'Sign Studio', href: 'signs.html', note: 'Sign text colors and styles' },
       { label: 'Inspiration Station', href: 'blueprints.html', note: 'Roll a build idea' }
     ] },
     { label: 'Links & Guides', href: 'links.html' }
