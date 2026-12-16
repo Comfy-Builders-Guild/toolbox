@@ -10,26 +10,31 @@
 <link rel="stylesheet" href="style.css">
 <script src="timer-badge.js" defer></script>
 <script src="nav.js" defer></script>
+<script src="slides.js"></script>
 <style>
-main.wrap { padding-block: 28px 30px; }
-.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; align-items: start; }
-.cols > div { display: grid; gap: 26px; min-width: 0; }
-@media (max-width: 960px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cols > div:last-child { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
-@media (max-width: 620px) { .cols, .cols > div:last-child { grid-template-columns: minmax(0, 1fr); } }
-.grp { --acc: var(--teal); background: var(--card); border: 3px solid color-mix(in srgb, var(--acc) 30%, var(--card)); border-radius: 4px; overflow: hidden; }
-.grp .gh { margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 14px;
-  background: color-mix(in srgb, var(--acc) 30%, var(--card)); color: var(--ink); font-family: var(--f-body);
-  font-size: 17px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; text-align: center; }
-.grp .gh span { color: var(--acc); display: inline-flex; }
-.grp .gh svg { width: 22px; height: 22px; }
-.grp ul { list-style: none; margin: 0; padding: 18px 22px 20px; display: grid; gap: 12px; }
-.grp a { display: block; padding: 11px 12px; text-align: center; text-decoration: none; color: var(--ink);
-  font-weight: 700; font-size: 16px; background: color-mix(in srgb, var(--acc) 18%, var(--card));
-  border: 1px solid transparent; transition: background .15s, border-color .15s; }
-.grp a:hover, .grp a:focus-visible { background: color-mix(in srgb, var(--acc) 32%, var(--card)); border-color: var(--acc); }
-.grp a span { font-size: 12px; opacity: .6; margin-left: 4px; }
-.g-track { --acc: var(--teal); } .g-tools { --acc: var(--soft); } .g-earn { --acc: var(--warn); }
-.g-sign { --acc: var(--violet); } .g-shop { --acc: var(--stop); } .g-disc { --acc: var(--go); }
+main.home { padding: 0; max-width: none; }
+.show { position: relative; background: #0d0a08; overflow: hidden; height: min(78vh, 760px); min-height: 360px; }
+.show .slide { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; }
+.show .slide.on { opacity: 1; }
+.show img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.show .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px clamp(18px, 4vw, 56px) 26px;
+  background: linear-gradient(to top, rgba(10,7,5,.85), rgba(10,7,5,0)); color: #f3e8d2; }
+.show .cap h2 { margin: 0; font-family: var(--f-head); font-size: clamp(22px, 3vw, 34px); color: #f5d896; }
+.show .cap p { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+.show .cap p span { opacity: .75; font-weight: 500; }
+.show button.nav { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.25); background: rgba(15,11,8,.55); color: #f3e8d2; font-size: 22px; cursor: pointer; display: grid; place-items: center; }
+.show button.nav:hover { background: rgba(15,11,8,.85); }
+.show .prev { left: 16px; } .show .next { right: 16px; }
+.show .dots { position: absolute; right: clamp(18px, 4vw, 56px); bottom: 28px; display: flex; gap: 8px; }
+.show .dots button { width: 10px; height: 10px; border-radius: 50%; border: 0; padding: 0; background: rgba(255,255,255,.35); cursor: pointer; }
+.show .dots button.on { background: #ebb75e; }
+.show .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #cdbb9c; padding: 20px;
+  background: var(--grain), radial-gradient(ellipse at center, #2a1f17, #0d0a08); }
+.show .empty h2 { margin: 0 0 6px; font-family: var(--f-head); color: #f5d896; font-size: 28px; }
+.show .empty p { margin: 0; }
+@media (max-width: 600px) { .show { height: 62vh; } .show button.nav { width: 38px; height: 38px; font-size: 18px; } .show .dots { display: none; } }
+@media (prefers-reduced-motion: reduce) { .show .slide { transition: none; } }
 </style>
 <script data-goatcounter="https://comfy-builders-guild.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -40,27 +45,95 @@ main.wrap { padding-block: 28px 30px; }
       <p class="eyebrow">Comfy Builders Guild</p>
       <h1>BUILDERS TOOLBOX</h1>
     </div>
-    <p class="tagline">Pick a button to jump to that page.</p>
   </div>
   <nav class="tabs" aria-label="Toolbox" id="sitenav"><div class="wrap"></div></nav>
   <div class="stripe"></div>
 </header>
-<main class="wrap">
-<section class="cols" aria-label="Everything in the Toolbox">
-<div>
-<div class="grp g-track"><h2 class="gh"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span>Track your progress</h2><ul><li><a href="tracker.html#lookup">Player Lookup</a></li><li><a href="tracker.html#rankings">Rankings</a></li><li><a href="ranks.html">Ranks &amp; Rewards</a></li><li><a href="stats.html">Guild Stats</a></li></ul></div>
-<div class="grp g-tools"><h2 class="gh"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>Build tools</h2><ul><li><a href="projects.html">Projects</a></li><li><a href="signs.html">Sign Studio</a></li><li><a href="blueprints.html">Inspiration Station</a></li><li><a href="links.html">Links &amp; Guides</a></li></ul></div>
-</div>
-<div>
-<div class="grp g-earn"><h2 class="gh"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></span>Earn points</h2><ul><li><a href="quests.html#builds">Builds &amp; Commissions</a></li><li><a href="quests.html#events">Events &amp; Classes</a></li><li><a href="quests.html#activities">Builder Activities</a></li><li><a href="quests.html#quests">Odin's Quests</a></li><li><a href="quests.html#collabs">Comfy Collabs</a></li><li><a href="quests.html#specialties">Specialties</a></li></ul></div>
-<div class="grp g-sign"><h2 class="gh"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 3v3M15 3v3M8 11h8M8 15h5"/></svg></span>Sign-ups</h2><ul><li><a href="tracker.html#signups">Bootcamp Plots</a></li><li><a href="quests.html#bootcamp">Bootcamp Assignments</a></li><li><a href="tracker.html#signups">Boss Huts &amp; Best West</a></li><li><a href="quests.html#server">Server Commissions</a></li></ul></div>
-</div>
-<div>
-<div class="grp g-shop"><h2 class="gh"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg></span>Builder Shoppe</h2><ul><li><a href="shoppe.html#start">Start Here</a></li><li><a href="shoppe.html#services">Services</a></li><li><a href="shoppe.html#islands">Space Islands</a></li><li><a href="shoppe.html#decor">Furnishing &amp; Decor</a></li><li><a href="shoppe.html#larger">Larger Buildings</a></li><li><a href="shoppe.html#rewards">Rewards &amp; Requests</a></li></ul></div>
-<div class="grp g-disc"><h2 class="gh"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l.9-5.4A8 8 0 1 1 21 12z"/></svg></span>Find it on Discord</h2><ul><li><a href="https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/1339637621328183306/1438662067396546621" target="_blank" rel="noopener">How to Builder <span aria-hidden="true">↗</span></a></li><li><a href="https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/1339637890820608011" target="_blank" rel="noopener">Point Tracker <span aria-hidden="true">↗</span></a></li><li><a href="https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/1200934519495213267" target="_blank" rel="noopener">Builders Shoppe <span aria-hidden="true">↗</span></a></li><li><a href="https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/820123964185116672" target="_blank" rel="noopener">Builder Construct <span aria-hidden="true">↗</span></a></li><li><a href="https://comfy-builders-guild.github.io/go/?to=channels/820120530107367435/1174390446596837467" target="_blank" rel="noopener">Builder Announcements <span aria-hidden="true">↗</span></a></li></ul></div>
-</div>
-</section>
+<main class="home">
+<section class="show" id="show" aria-label="Builds from the Comfy Builders Guild" aria-roledescription="carousel"></section>
 </main>
-<footer class="wrap site">Made for the Comfy Valheim Builders Guild. Discord links open in the Discord app if you have it. We count page visits, nothing personal.</footer>
+<script>
+(function () {
+  var box = document.getElementById('show');
+  // Every image in the slides folder on GitHub shows up on its own; the caption is the file name.
+  // "Ditseey - Cliff House E18.jpg" shows as "Ditseey - Cliff House" with "Era 18".
+  // slides.js can still add or override details for a file (title, builder, era, tags).
+  var REPO = 'comfy-builders-guild/toolbox', FOLDER = 'slides';
+  var IMG = /\.(jpe?g|png|webp|gif)$/i;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fromName(file) {
+    var n = file.replace(/^.*\//, '').replace(IMG, '').replace(/[_]+/g, ' ').replace(/\s*\(\d+\)\s*$/, '').trim();
+    var era = '';
+    n = n.replace(/\s*[-,]?\s*\b(?:era\s*|e)(\d{1,2})\b\s*$/i, function (m, d) { era = d; return ''; }).trim();
+    n = n.replace(/\s*-\s*$/, '').replace(/(\S)-(\S)/g, function (m, a, b) { return /\d/.test(a + b) ? m : a + ' ' + b; });
+    return { name: n, era: era };
+  }
+  var extra = {};
+  (window.SLIDES || []).forEach(function (s) { if (s && s.img) extra[s.img.replace(/^.*\//, '').toLowerCase()] = s; });
+  function build(files) {
+    var list = files.map(function (f) {
+      var x = extra[f.toLowerCase()] || {}, p = fromName(f);
+      return { img: x.img || (FOLDER + '/' + f), title: x.title || p.name, builder: x.builder || '', era: x.era || p.era };
+    });
+    Object.keys(extra).forEach(function (k) {
+      if (!files.some(function (f) { return f.toLowerCase() === k; })) list.push(extra[k]);
+    });
+    show(list);
+  }
+  function show(list) {
+    list = list.filter(function (s) { return s && s.img; });
+    if (!list.length) {
+      box.innerHTML = '<div class="empty"><div><h2>Builds coming soon</h2><p>Screenshots of Comfy builds will show here.</p></div></div>';
+      return;
+    }
+    for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = list[i]; list[i] = list[j]; list[j] = t; }
+    box.innerHTML = list.map(function (s, i) {
+      var who = [s.builder ? 'by ' + esc(s.builder) : '', s.era ? '<span>Era ' + esc(s.era) + '</span>' : ''].filter(Boolean).join(' &nbsp;·&nbsp; ');
+      return '<figure class="slide' + (i ? '' : ' on') + '" aria-hidden="' + (i ? 'true' : 'false') + '" style="margin:0">' +
+        '<img src="' + esc(s.img) + '" alt="' + esc(s.title || 'A Comfy build') + '"' + (i > 1 ? ' loading="lazy"' : '') + '>' +
+        '<figcaption class="cap">' + (s.title ? '<h2>' + esc(s.title) + '</h2>' : '') + (who ? '<p>' + who + '</p>' : '') + '</figcaption></figure>';
+    }).join('') + (list.length > 1 ? '<button class="nav prev" aria-label="Previous build">‹</button><button class="nav next" aria-label="Next build">›</button><div class="dots">' +
+      list.map(function (s, i) { return '<button aria-label="Build ' + (i + 1) + '"' + (i ? '' : ' class="on"') + '></button>'; }).join('') + '</div>' : '');
+    if (list.length < 2) return;
+    var slides = box.querySelectorAll('.slide'), dots = box.querySelectorAll('.dots button'), at = 0, timer = null;
+    // order = which slide shows at each step; it's reshuffled every time it runs through, so it never repeats the same order
+    var order = []; for (var k = 0; k < slides.length; k++) order.push(k);
+    function reshuffle(last) {
+      for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+      if (order.length > 1 && order[0] === last) { var t2 = order[0]; order[0] = order[1]; order[1] = t2; }
+    }
+    function go(n) {
+      var cur = order[at];
+      slides[cur].classList.remove('on'); slides[cur].setAttribute('aria-hidden', 'true'); dots[at].classList.remove('on');
+      if (n >= slides.length) { reshuffle(cur); n = 0; }
+      at = (n + slides.length) % slides.length;
+      var nx = order[at];
+      slides[nx].classList.add('on'); slides[nx].setAttribute('aria-hidden', 'false'); dots[at].classList.add('on');
+    }
+    function play() { stop(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(function () { go(at + 1); }, 6000); }
+    function stop() { if (timer) clearInterval(timer); timer = null; }
+    box.querySelector('.prev').onclick = function () { go(at - 1); play(); };
+    box.querySelector('.next').onclick = function () { go(at + 1); play(); };
+    dots.forEach(function (d, i) { d.onclick = function () { go(i); play(); }; });
+    box.addEventListener('mouseenter', stop); box.addEventListener('mouseleave', play);
+    document.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { go(at - 1); play(); } if (e.key === 'ArrowRight') { go(at + 1); play(); } });
+    var x0 = null; box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { go(at + (dx < 0 ? 1 : -1)); play(); } x0 = null; });
+    play();
+  }
+  // Ask GitHub what's in the slides folder (remembered for 15 minutes so it isn't asked on every click)
+  var KEY = 'tbSlides.list', cached = null;
+  try { cached = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (cached && Date.now() - cached.t < 15 * 60 * 1000) return build(cached.files);
+  fetch('https://api.github.com/repos/' + REPO + '/contents/' + FOLDER)
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (items) {
+      var files = (items || []).filter(function (it) { return it.type === 'file' && IMG.test(it.name); }).map(function (it) { return it.name; });
+      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), files: files })); } catch (e) {}
+      build(files);
+    })
+    .catch(function () { build([]); });
+})();
+</script>
 </body>
 </html>
