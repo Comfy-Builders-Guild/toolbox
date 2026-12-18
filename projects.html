@@ -617,6 +617,9 @@ main.wrap { padding-block: 24px 32px; display: grid; grid-template-columns: minm
   });
   $('detail').addEventListener('input', function (e) {
     if (e.target.id === 'pc-q') drawResults();
+    // Keep the running session's note as you type, so Pause/Resume (which redraw the page) don't wipe it.
+    // Only Stop ends the session and clears the box.
+    if (e.target.id === 't-note' && S.running && sel === S.running.pid) { S.running.note = e.target.value.trim(); save(); }
   });
   $('detail').addEventListener('change', function (e) {
     var p = proj(sel); if (!p) return;
