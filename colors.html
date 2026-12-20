@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Colorful Pieces · Builders Toolbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="timer-badge.js" defer></script>
+<script src="nav.js" defer></script>
+<script src="pieces-data.js"></script>
+<style>
+/* Layout: color and command controls on the left, the finished command and how-to on the right (stays in view while you scroll) */
+main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 860px) { main.wrap { grid-template-columns: minmax(0, 1fr); } }
+.col { display: grid; gap: 18px; min-width: 0; }
+.stick { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+.step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--teal); color: var(--on-teal); font-size: 12px; font-weight: 800; margin-right: 6px; vertical-align: 1px; font-family: var(--f-body); letter-spacing: 0; }
+
+/* Color picker */
+.pick { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 460px) { .pick { grid-template-columns: minmax(0, 1fr); } }
+.big { height: 120px; border-radius: 10px; border: 1px solid var(--line); position: relative; overflow: hidden; }
+.big input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; }
+.big span { position: absolute; left: 8px; bottom: 6px; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(0,0,0,.45); color: #fff; pointer-events: none; }
+.rgb { display: grid; grid-template-columns: 18px minmax(0, 1fr) 64px; gap: 6px 8px; align-items: center; }
+.rgb b { font-size: 12px; color: var(--soft); }
+.rgb input[type="range"] { padding: 0; border: 0; background: none; accent-color: var(--teal); }
+.rgb input[type="number"] { padding: 5px 7px; font-size: 14px; }
+.hexrow { display: flex; gap: 8px; }
+.hexrow input { font-family: var(--f-mono); text-transform: uppercase; }
+.hexrow button { white-space: nowrap; }
+.wood { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.wood > div > div { height: 46px; border-radius: 6px; border: 1px solid var(--line); background-blend-mode: multiply; }
+.wood small { display: block; text-align: center; font-size: 11px; color: var(--soft); margin-top: 2px; }
+
+/* Palettes */
+.sw { display: flex; flex-wrap: wrap; gap: 6px; }
+.sw .c { position: relative; width: 64px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--card); padding: 0; }
+.sw .c i { display: block; }
+.sw .c span { font-family: var(--f-mono); font-size: 10.5px; padding: 2px 4px; color: var(--ink); font-weight: 600; }
+.sw .c.on { outline: 3px solid var(--teal); outline-offset: 1px; }
+.sw .c .x { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; padding: 0; border-radius: 50%; font-size: 11px; line-height: 16px; background: rgba(0,0,0,.5); color: #fff; border: 0; display: none; }
+.sw .c:hover .x, .sw .c:focus-within .x { display: block; }
+@media (hover: none) { .sw .c .x { display: block; } }
+.starters { display: grid; gap: 8px; }
+.starter { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; align-items: center; }
+.starter b { font-size: 13px; }
+.starter .strip { display: flex; height: 26px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.starter .strip button { flex: 1; border: 0; border-radius: 0; padding: 0; }
+.empty { font-size: 13px; color: var(--soft); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; }
+
+/* Command builder */
+.cmds { display: grid; gap: 6px; }
+.cmds label { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; color: var(--ink); font-weight: 600; margin: 0; cursor: pointer; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.cmds label small { display: block; font-weight: 500; color: var(--soft); font-size: 12px; }
+.cmds label code { font-family: var(--f-mono); font-size: 12px; background: var(--chip); padding: 0 5px; border-radius: 4px; }
+.cmds input { width: auto; margin: 3px 0 0; accent-color: var(--teal); }
+.cmds label:has(input:checked) { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--card)); }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 8px; }
+@media (max-width: 460px) { .prow { grid-template-columns: minmax(0, 1fr); } }
+select.list { font-size: 13px; padding: 4px; height: 190px; }
+select.list option { padding: 3px 6px; }
+.picked { display: flex; flex-wrap: wrap; gap: 6px; }
+.picked .chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: 12px; padding: 3px 4px 3px 10px; }
+.picked .chip button { padding: 0 6px; font-size: 12px; line-height: 1.4; border-radius: 999px; border: 0; background: rgba(0,0,0,.12); color: inherit; }
+.xyz { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+label.check { display: inline-flex; gap: 7px; align-items: center; font-size: 14px; color: var(--ink); font-weight: 600; margin: 0; cursor: pointer; }
+label.check input { width: auto; margin: 0; accent-color: var(--teal); }
+.out { font-family: var(--f-mono); font-size: 14px; background: var(--code); border: 1px solid var(--line); border-radius: 7px; padding: 12px; word-break: break-all; white-space: pre-wrap; min-height: 48px; }
+.cur { display: flex; align-items: center; gap: 10px; }
+.cur i { width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--line); flex: none; }
+.cur code { font-family: var(--f-mono); font-size: 15px; font-weight: 600; }
+ol.how { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+table.keys { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.keys td { padding: 5px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+table.keys td:first-child { white-space: nowrap; font-family: var(--f-mono); font-weight: 600; width: 1%; padding-right: 12px; }
+.credit { font-size: 12px; color: var(--soft); }
+</style>
+<script data-goatcounter="https://comfy-builders-guild.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Builders Toolbox</p>
+      <h1>COLORFUL PIECES</h1>
+    </div>
+    <p class="tagline">Pick a color, save the ones you like, and build a ColorfulPieces command to paste into chat.</p>
+  </div>
+  <nav class="tabs" aria-label="Toolbox" id="sitenav"><div class="wrap"></div></nav>
+  <div class="stripe"></div>
+</header>
+
+<main class="wrap">
+  <div class="col">
+    <section class="card fields">
+      <h2><span class="step">1</span>Pick a color</h2>
+      <div class="pick">
+        <div class="big" id="big"><input type="color" id="cpick" aria-label="Color picker"><span>Tap to pick</span></div>
+        <div class="fields">
+          <div class="rgb">
+            <b>R</b><input type="range" min="0" max="255" id="r-s" aria-label="Red"><input type="number" min="0" max="255" id="r-n" aria-label="Red value">
+            <b>G</b><input type="range" min="0" max="255" id="g-s" aria-label="Green"><input type="number" min="0" max="255" id="g-n" aria-label="Green value">
+            <b>B</b><input type="range" min="0" max="255" id="b-s" aria-label="Blue"><input type="number" min="0" max="255" id="b-n" aria-label="Blue value">
+          </div>
+          <div class="field"><label for="hex">Hex code (paste one here too)</label>
+            <div class="hexrow"><input id="hex" maxlength="9" spellcheck="false" autocomplete="off"><button type="button" class="primary" id="copyhex">Copy</button></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label>Rough look on wood, stone and iron</label>
+        <div class="wood" id="wood">
+          <div><div data-m="wood"></div><small>Wood</small></div>
+          <div><div data-m="stone"></div><small>Stone</small></div>
+          <div><div data-m="iron"></div><small>Iron</small></div>
+        </div>
+        <p class="small muted" style="margin:6px 0 0">The mod tints the whole piece, textures and all, so dark materials come out darker than the swatch.</p>
+      </div>
+      <div class="btns"><button type="button" id="savecol">Save to my colors</button></div>
+    </section>
+
+    <section class="card fields">
+      <h2><span class="step">2</span>My colors</h2>
+      <p class="small muted" style="margin:0">Saved on this device. Tap a color to use it. Share your list with a friend using Copy all, and they can paste it in below.</p>
+      <div class="sw" id="mine"></div>
+      <div class="btns">
+        <button type="button" id="copyall">Copy all</button>
+        <button type="button" id="copycfg">Copy for the mod's palette</button>
+        <button type="button" class="ghost danger" id="clearall">Clear all</button>
+      </div>
+      <details>
+        <summary>Paste in colors</summary>
+        <div class="fields" style="margin-top:10px">
+          <textarea id="paste" placeholder="#3A2A1C, #8C6A43, A9C77A ..." aria-label="Colors to paste in"></textarea>
+          <div class="btns"><button type="button" id="addpaste">Add these colors</button></div>
+          <p class="small muted" style="margin:0">Any list of hex codes works: commas, spaces or one per line, with or without #. A line copied from the mod's config file works too.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Starter palettes</summary>
+        <div class="starters" id="starters" style="margin-top:10px"></div>
+        <p class="small muted" style="margin:8px 0 0">Tap a color to use it, or Save to my colors to keep it.</p>
+      </details>
+    </section>
+
+    <section class="card fields">
+      <h2><span class="step">3</span>Build a command</h2>
+      <div class="cmds" id="cmds">
+        <label><input type="radio" name="cmd" value="change-color" checked><span>Color pieces in an area <code>change-color</code><small>Paints pieces around you with your current color.</small></span></label>
+        <label><input type="radio" name="cmd" value="clear-color"><span>Clear colors in an area <code>clear-color</code><small>Puts pieces around you back to normal.</small></span></label>
+        <label><input type="radio" name="cmd" value="toggle-color-picker"><span>Open the color picker <code>toggle-color-picker</code><small>Opens the mod's picker so you can paste your hex code in.</small></span></label>
+        <label><input type="radio" name="cmd" value="changecolor"><span>Old style color <code>changecolor</code><small>Radius only, no prefab filter.</small></span></label>
+        <label><input type="radio" name="cmd" value="clearcolor"><span>Old style clear <code>clearcolor</code><small>Radius only, no prefab filter.</small></span></label>
+      </div>
+
+      <div id="opt-r" class="field"><label for="radius">Radius in meters</label><input type="number" id="radius" min="0" step="0.5" value="5" inputmode="decimal"></div>
+
+      <div id="opt-p" class="fields">
+        <div class="field">
+          <label for="psearch">Only these pieces (leave empty for every piece in the radius)</label>
+          <div class="prow">
+            <input id="psearch" type="search" placeholder="Search name or prefab, like stone arch" autocomplete="off">
+            <select id="psrc" aria-label="Where the piece comes from"><option value="">Vanilla and mods</option></select>
+          </div>
+        </div>
+        <select class="list" id="plist" size="8" aria-label="Pieces"></select>
+        <div class="btns"><button type="button" id="padd">Add piece</button><span class="small muted" id="pcount" style="align-self:center"></span></div>
+        <div class="picked" id="picked"></div>
+      </div>
+
+      <div id="opt-pos" class="fields">
+        <label class="check"><input type="checkbox" id="usepos"> Use a spot instead of where I'm standing</label>
+        <div class="xyz" id="xyz" hidden>
+          <div class="field"><label for="px">x</label><input id="px" inputmode="decimal"></div>
+          <div class="field"><label for="py">y</label><input id="py" inputmode="decimal"></div>
+          <div class="field"><label for="pz">z</label><input id="pz" inputmode="decimal"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col stick">
+    <section class="card fields">
+      <h2>Your command</h2>
+      <div class="cur" id="curwrap"><i id="curi"></i><div><div class="small muted">Current color</div><code id="curhex"></code></div></div>
+      <div class="out" id="out"></div>
+      <p class="note" id="warn" hidden></p>
+      <div class="btns"><button type="button" class="primary" id="copycmd">Copy command</button><button type="button" class="ghost" id="reset">Start over</button></div>
+    </section>
+
+    <section class="card fields">
+      <h2>How to use it</h2>
+      <ol class="how">
+        <li>Copy your hex code from step 1.</li>
+        <li>Set it as your color in game. Type <code>/toggle-color-picker</code> and paste it in the hex box, or press <b>F1</b>, open the ColorfulPieces section and paste it into <b>targetPieceColor</b>.</li>
+        <li>Copy your command and paste it into chat.</li>
+      </ol>
+      <p class="small muted" style="margin:0">Only pieces you're allowed to change get colored, same as the hotkey (your own pieces, and wards still count). Players without the mod see the normal textures.</p>
+    </section>
+
+    <section class="card fields">
+      <h2>Hotkeys</h2>
+      <table class="keys">
+        <tr><td>Shift + R</td><td>Color the piece you're looking at</td></tr>
+        <tr><td>Alt + R</td><td>Clear its color</td></tr>
+        <tr><td>Ctrl + R</td><td>Copy its color as your current color</td></tr>
+        <tr><td>Esc</td><td>Close the color picker</td></tr>
+      </table>
+      <details>
+        <summary>In the color picker's palette</summary>
+        <table class="keys" style="margin-top:8px">
+          <tr><td>Click</td><td>Use that color and close the picker</td></tr>
+          <tr><td>Shift + click</td><td>Use that color, picker stays open</td></tr>
+          <tr><td>Ctrl + click</td><td>Delete that color from the palette</td></tr>
+        </table>
+      </details>
+      <p class="credit" style="margin:0">ColorfulPieces is a ComfyMods mod by redseiko.</p>
+    </section>
+  </div>
+</main>
+<footer class="wrap site">Saved on this device only. Piece names come from the Projects piece list: vanilla, Pottery Barn and Plant Things.</footer>
+<div id="toast" class="toast" hidden role="status"></div>
+
+<script>
+(function () {
+  // ================= EDIT THIS PART =================
+  // Starter palettes. Add, remove or rename freely. Hex codes need the #.
+  var STARTERS = [
+    { name: 'Meadows', cols: ['#E8F5B0', '#9BCB5A', '#4E8A34', '#8C6A43', '#F2E6CC'] },
+    { name: 'Black Forest', cols: ['#2F3B2A', '#4B5E3A', '#6F7F4F', '#3A2A1C', '#A89B7A'] },
+    { name: 'Swamp', cols: ['#3E4A2C', '#5C5A35', '#7A6A3E', '#2B2E22', '#8E8B5A'] },
+    { name: 'Mountain', cols: ['#FFFFFF', '#DDE7EE', '#9FB6C8', '#5F7A94', '#2F3E4F'] },
+    { name: 'Plains', cols: ['#F3DFA2', '#E2B85E', '#C48A3A', '#8E5B2A', '#5A3A1E'] },
+    { name: 'Mistlands', cols: ['#E6CCFF', '#A57BEA', '#5E3FB5', '#2E2450', '#9FB0B8'] },
+    { name: 'Ashlands', cols: ['#FFD27A', '#F08A3A', '#C43A1E', '#5A1E14', '#2A2222'] },
+    { name: 'Winter', cols: ['#FFFFFF', '#CDEBFA', '#7FC3EA', '#C8202E', '#2E6B3A'] }
+  ];
+  // ==================================================
+
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'buildersToolbox.colorfulPieces';
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var tt; function toast(m) { var el = $('toast'); el.textContent = m; el.hidden = false; clearTimeout(tt); tt = setTimeout(function () { el.hidden = true; }, 2400); }
+  function copy(text, done) {
+    var fb = function () { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); toast(ok ? done : 'Select the text and copy it by hand.'); };
+    try { navigator.clipboard.writeText(text).then(function () { toast(done); }, fb); } catch (e) { fb(); }
+  }
+
+  // ---- Piece list: every piece from pieces-data.js, by its prefab name ----
+  var PIECES = [];
+  (function () {
+    var seen = {};
+    ((window.TB_DATA && window.TB_DATA.pieces) || []).forEach(function (p) {
+      var id = String(p.id).replace(/^pt:/, '');   // Plant Things ids carry a pt: tag in the data file, the prefab name doesn't
+      if (seen[id]) return; seen[id] = 1;
+      PIECES.push({ id: id, n: p.n, c: p.c, src: p.src });
+    });
+    PIECES.sort(function (a, b) { return a.n.localeCompare(b.n); });
+  })();
+  var SRCS = PIECES.map(function (p) { return p.src; }).filter(function (s, i, a) { return a.indexOf(s) === i; }).sort();
+
+  // ---- Saved state ----
+  function blank() { return { hex: '#4FC3F7', mine: [], cmd: 'change-color', radius: '5', picked: [], usepos: false, pos: ['', '', ''] }; }
+  var S; try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
+  if (!S) S = blank(); else { var B0 = blank(); Object.keys(B0).forEach(function (k) { if (S[k] === undefined) S[k] = B0[k]; }); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  // ---- Color helpers ----
+  function norm(h) {
+    h = String(h || '').trim().replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(h)) h = h.replace(/./g, '$&$&');
+    if (/^[0-9a-f]{8}$/i.test(h)) h = h.slice(0, 6);   // the mod saves RRGGBBAA; alpha is always full
+    return /^[0-9a-f]{6}$/i.test(h) ? '#' + h.toUpperCase() : null;
+  }
+  function toRgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function toHex(r, g, b) { return '#' + [r, g, b].map(function (v) { v = Math.max(0, Math.min(255, Math.round(+v || 0))); return (v < 16 ? '0' : '') + v.toString(16); }).join('').toUpperCase(); }
+  function findHexes(text) {
+    var out = [];
+    (String(text).match(/#?\b[0-9a-f]{8}\b|#?\b[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) || []).forEach(function (m) { var h = norm(m); if (h && out.indexOf(h) < 0) out.push(h); });
+    return out;
+  }
+  var MATS = { wood: 'repeating-linear-gradient(0deg, #b89268 0 9px, #a07a52 9px 11px)', stone: 'radial-gradient(circle at 30% 40%, #d8d4cc, #a8a39a 60%, #8d887f)', iron: 'linear-gradient(135deg, #8a8f96, #5d6168 50%, #7b8087)' };
+
+  // ---- Step 1: color ----
+  function setColor(h, from) {
+    h = norm(h); if (!h) return;
+    S.hex = h; save();
+    var rgb = toRgb(h);
+    if (from !== 'pick') $('cpick').value = h.toLowerCase();
+    if (from !== 'hex') $('hex').value = h;
+    ['r', 'g', 'b'].forEach(function (k, i) { if (from !== k) { $(k + '-s').value = rgb[i]; $(k + '-n').value = rgb[i]; } else { $(k + '-s').value = rgb[i]; } });
+    $('big').style.background = h;
+    document.querySelectorAll('#wood [data-m]').forEach(function (el) { el.style.backgroundImage = 'linear-gradient(' + h + ',' + h + '), ' + MATS[el.dataset.m]; });
+    $('curi').style.background = h; $('curhex').textContent = h;
+    drawMine();
+  }
+  $('cpick').addEventListener('input', function () { setColor(this.value, 'pick'); });
+  $('hex').addEventListener('input', function () { if (norm(this.value)) setColor(this.value, 'hex'); });
+  $('hex').addEventListener('blur', function () { this.value = S.hex; });
+  ['r', 'g', 'b'].forEach(function (k) {
+    function upd(src) { var v = toRgb(S.hex); var i = 'rgb'.indexOf(k); v[i] = +$(k + src).value; setColor(toHex(v[0], v[1], v[2]), src === '-n' ? k : null); }
+    $(k + '-s').addEventListener('input', function () { upd('-s'); });
+    $(k + '-n').addEventListener('input', function () { if (this.value !== '') upd('-n'); });
+  });
+  $('copyhex').addEventListener('click', function () { copy(S.hex, 'Copied ' + S.hex); });
+  $('savecol').addEventListener('click', function () {
+    if (S.mine.indexOf(S.hex) >= 0) { toast(S.hex + ' is already saved'); return; }
+    S.mine.push(S.hex); save(); drawMine(); toast('Saved ' + S.hex);
+  });
+
+  // ---- Step 2: my colors ----
+  function drawMine() {
+    $('mine').innerHTML = S.mine.length ? S.mine.map(function (h, i) {
+      return '<div class="c' + (h === S.hex ? ' on' : '') + '"><button type="button" data-use="' + h + '" style="padding:0;border:0;border-radius:0;display:grid;grid-template-rows:30px auto;background:none;width:100%;text-align:left" title="Use ' + h + '"><i style="background:' + h + '"></i><span>' + h + '</span></button><button type="button" class="x" data-del="' + i + '" aria-label="Remove ' + h + '">✕</button></div>';
+    }).join('') : '<div class="empty">No saved colors yet. Pick one above and hit Save to my colors.</div>';
+  }
+  $('mine').addEventListener('click', function (e) {
+    var d = e.target.closest('[data-del]'); if (d) { var h = S.mine.splice(+d.dataset.del, 1)[0]; save(); drawMine(); toast('Removed ' + h); return; }
+    var u = e.target.closest('[data-use]'); if (u) setColor(u.dataset.use);
+  });
+  $('copyall').addEventListener('click', function () {
+    if (!S.mine.length) { toast('No saved colors to copy'); return; }
+    copy(S.mine.join(', '), 'Copied ' + S.mine.length + ' color' + (S.mine.length === 1 ? '' : 's'));
+  });
+  $('copycfg').addEventListener('click', function () {
+    if (!S.mine.length) { toast('No saved colors to copy'); return; }
+    copy('targetPieceColorPalette = ' + S.mine.map(function (h) { return h.slice(1) + 'FF'; }).join(','), 'Copied. Paste it over the targetPieceColorPalette line in the config file.');
+  });
+  var clearArm = 0;
+  $('clearall').addEventListener('click', function () {
+    if (!S.mine.length) return;
+    if (Date.now() - clearArm > 4000) { clearArm = Date.now(); this.textContent = 'Click again to clear'; var b = this; setTimeout(function () { b.textContent = 'Clear all'; }, 4000); return; }
+    S.mine = []; save(); drawMine(); this.textContent = 'Clear all'; clearArm = 0; toast('Cleared your colors');
+  });
+  $('addpaste').addEventListener('click', function () {
+    var found = findHexes($('paste').value), added = 0;
+    found.forEach(function (h) { if (S.mine.indexOf(h) < 0) { S.mine.push(h); added++; } });
+    if (!found.length) { toast('No hex codes found in that'); return; }
+    save(); drawMine(); $('paste').value = '';
+    toast(added ? 'Added ' + added + ' color' + (added === 1 ? '' : 's') : 'Those are all saved already');
+  });
+  $('starters').innerHTML = STARTERS.map(function (p, i) {
+    return '<div class="starter"><b>' + esc(p.name) + '</b><div style="display:flex;gap:6px;align-items:center"><div class="strip" style="flex:1">' +
+      p.cols.map(function (c) { return '<button type="button" data-use="' + c + '" style="background:' + c + '" title="Use ' + c + '" aria-label="Use ' + c + '"></button>'; }).join('') +
+      '</div><button type="button" class="link small" data-keep="' + i + '">Save all</button></div></div>';
+  }).join('');
+  $('starters').addEventListener('click', function (e) {
+    var u = e.target.closest('[data-use]'); if (u) { setColor(u.dataset.use); return; }
+    var k = e.target.closest('[data-keep]'); if (k) { var n = 0; STARTERS[+k.dataset.keep].cols.forEach(function (c) { c = norm(c); if (c && S.mine.indexOf(c) < 0) { S.mine.push(c); n++; } }); save(); drawMine(); toast(n ? 'Saved ' + n + ' colors' : 'Already saved'); }
+  });
+
+  // ---- Step 3: command ----
+  $('psrc').innerHTML += SRCS.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('');
+  function drawList() {
+    var q = $('psearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean), src = $('psrc').value;
+    var rows = PIECES.filter(function (p) {
+      if (src && p.src !== src) return false;
+      if (S.picked.indexOf(p.id) >= 0) return false;
+      var hay = (p.n + ' ' + p.id + ' ' + p.c).toLowerCase();
+      return q.every(function (w) { return hay.indexOf(w) >= 0; });
+    });
+    var groups = {};
+    rows.forEach(function (p) { var g = p.src + ' · ' + p.c; (groups[g] = groups[g] || []).push(p); });
+    $('plist').innerHTML = Object.keys(groups).sort().map(function (g) {
+      return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.n) + '  (' + esc(p.id) + ')</option>'; }).join('') + '</optgroup>';
+    }).join('');
+    $('pcount').textContent = rows.length + ' piece' + (rows.length === 1 ? '' : 's');
+  }
+  function addPiece(id) { if (!id || S.picked.indexOf(id) >= 0) return; S.picked.push(id); save(); drawPicked(); drawList(); draw(); }
+  function drawPicked() {
+    $('picked').innerHTML = S.picked.map(function (id, i) { return '<span class="chip">' + esc(id) + '<button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(id) + '">✕</button></span>'; }).join('') +
+      (S.picked.length > 1 ? '<button type="button" class="link small" id="rmall">Remove all</button>' : '');
+  }
+  $('psearch').addEventListener('input', drawList);
+  $('psrc').addEventListener('change', drawList);
+  $('padd').addEventListener('click', function () { var o = $('plist'); if (!o.value) { toast('Pick a piece from the list first'); return; } Array.prototype.forEach.call(o.selectedOptions, function (op) { addPiece(op.value); }); });
+  $('plist').addEventListener('dblclick', function () { addPiece(this.value); });
+  $('plist').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addPiece(this.value); } });
+  $('picked').addEventListener('click', function (e) {
+    if (e.target.id === 'rmall') { S.picked = []; }
+    else { var r = e.target.closest('[data-rm]'); if (!r) return; S.picked.splice(+r.dataset.rm, 1); }
+    save(); drawPicked(); drawList(); draw();
+  });
+
+  document.querySelectorAll('input[name="cmd"]').forEach(function (r) { r.addEventListener('change', function () { S.cmd = this.value; save(); draw(); }); });
+  $('radius').addEventListener('input', function () { S.radius = this.value; save(); draw(); });
+  $('usepos').addEventListener('change', function () { S.usepos = this.checked; save(); draw(); });
+  ['px', 'py', 'pz'].forEach(function (id, i) { $(id).addEventListener('input', function () { S.pos[i] = this.value.trim(); save(); draw(); }); });
+
+  function num(v) { v = String(v).trim(); return v !== '' && isFinite(+v) ? String(+v) : null; }
+  function draw() {
+    var c = S.cmd, modern = c === 'change-color' || c === 'clear-color', needsR = c !== 'toggle-color-picker';
+    $('opt-r').hidden = !needsR; $('opt-p').hidden = !modern; $('opt-pos').hidden = !modern;
+    $('xyz').hidden = !S.usepos;
+    $('curwrap').hidden = !(c === 'change-color' || c === 'changecolor');
+    var warn = '', cmd = '/' + c;
+    if (needsR) {
+      var r = num(S.radius);
+      if (r === null || +r < 0) { warn = 'Add a radius (0 or more).'; r = '<radius>'; }
+      else if (+r > 50) warn = 'That is a big radius. Double check you want every piece in ' + r + 'm.';
+      cmd += modern ? ' --r=' + r : ' ' + r;
+    }
+    if (modern && S.picked.length) cmd += ' --p=' + S.picked.join(',');
+    if (modern && S.usepos) {
+      var p = S.pos.map(num);
+      if (p.indexOf(null) >= 0) { warn = warn || 'Fill in x, y and z for the spot, or untick it.'; cmd += ' --pos=<x,y,z>'; }
+      else cmd += ' --pos=' + p.join(',');
+    }
+    $('out').textContent = cmd;
+    $('warn').textContent = warn; $('warn').hidden = !warn;
+  }
+  $('copycmd').addEventListener('click', function () {
+    var t = $('out').textContent;
+    if (t.indexOf('<') >= 0) { toast('Fill in the missing parts first'); return; }
+    copy(t, 'Copied. Paste it into chat in game.');
+  });
+  var resetArm = 0;
+  $('reset').addEventListener('click', function () {
+    if (Date.now() - resetArm > 4000) { resetArm = Date.now(); this.textContent = 'Click again to reset'; var b = this; setTimeout(function () { b.textContent = 'Start over'; }, 4000); return; }
+    var keep = S.mine; S = blank(); S.mine = keep; save(); this.textContent = 'Start over'; resetArm = 0; syncInputs(); toast('Command reset. Your saved colors are still here.');
+  });
+
+  function syncInputs() {
+    document.querySelectorAll('input[name="cmd"]').forEach(function (r) { r.checked = r.value === S.cmd; });
+    $('radius').value = S.radius; $('usepos').checked = S.usepos;
+    ['px', 'py', 'pz'].forEach(function (id, i) { $(id).value = S.pos[i]; });
+    setColor(S.hex); drawPicked(); drawList(); draw();
+  }
+  syncInputs();
+})();
+</script>
+</body>
+</html>
