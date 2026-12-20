@@ -164,14 +164,11 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
   function yes(s) { return String(s).toUpperCase() === 'TRUE'; }
   function fmt(n) { n = Math.round(num(n) * 100) / 100; return n % 1 === 0 ? String(n) : String(n); }
   function cell(r, i) { return r && r[i] != null ? String(r[i]).trim() : ''; }
-  function plain(name) { // drop the decorative small letters players add after their name
-    var s = String(name || '').replace(/[ᴬ-ᶿʰ-˿⁰-₟ᴀ-ᴫғʀᴏ]+.*$/, '').trim();
-    s = s.replace(/[\s,.:;\-]+$/, '');
-    s = s || String(name || '');
-    // fancy "font" letters (like 𝓭𝓲𝓽𝓼𝓮𝓮𝔂) are special symbols; turn them back into regular letters
-    return s.normalize ? s.normalize('NFKC').replace(/\s+/g, ' ').trim() : s;
+  function plain(name) { return String(name == null ? '' : name).trim(); } // names show exactly as the bot records them
+  function key(name) { // sort/search only: reads fancy letters as regular ones so names land in the right spot; nothing is removed
+    var s = plain(name); s = s.normalize ? s.normalize('NFKC') : s;
+    return (s.replace(/^[^A-Za-z0-9]+/, '') || s).toLowerCase();
   }
-  function key(name) { var s = plain(name); return (s.replace(/^[^A-Za-z0-9]+/, '') || s).toLowerCase(); }
 
   function parseCSV(text) {
     var rows = [], row = [], f = '', q = false;
@@ -232,7 +229,7 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
   function findByName(v) {
     v = String(v || '').trim().toLowerCase(); if (!v) return null;
     for (var i = 0; i < NAMES.length; i++) if (NAMES[i].name.toLowerCase() === v) return NAMES[i];
-    for (i = 0; i < NAMES.length; i++) if (plain(NAMES[i].name).toLowerCase() === v) return NAMES[i];
+    for (i = 0; i < NAMES.length; i++) if (key(NAMES[i].name) === key(v)) return NAMES[i];
     return null;
   }
   function row(done, title, detail, frac) {
@@ -356,7 +353,7 @@ h3.sec { margin: 0 0 10px; font-size: 17px; }
   function renderRankings() {
     var q = $('rq').value.trim().toLowerCase(), rf = $('rr').value;
     var list = Object.keys(P).map(function (id) { var p = P[id]; p.ach = achCount(p); return p; })
-      .filter(function (p) { return (!q || plain(p.name).toLowerCase().indexOf(q) >= 0 || p.name.toLowerCase().indexOf(q) >= 0) && (!rf || (rf === 'Builder' ? RANKS.indexOf(p.rank) < 0 : p.rank === rf)); });
+      .filter(function (p) { return (!q || key(p.name).indexOf(q) >= 0 || p.name.toLowerCase().indexOf(q) >= 0) && (!rf || (rf === 'Builder' ? RANKS.indexOf(p.rank) < 0 : p.rank === rf)); });
     var rv = function (p) { var i = RANKS.indexOf(p.rank); return i; };
     list.sort(function (a, b) {
       var x, y;
