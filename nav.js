@@ -27,6 +27,7 @@
       { label: 'Projects', href: 'projects.html', note: 'Timer, materials, instances, comfort' },
       { label: 'Sign Studio', href: 'signs.html', note: 'Sign text colors and styles' },
       { label: 'Colorful Pieces', href: 'colors.html', note: 'Piece colors and color commands' },
+      { label: 'Item Stands', href: 'itemstands.html', note: 'Resize, move and turn displayed items' },
       { label: 'Inspiration Station', href: 'blueprints.html', note: 'Roll a build idea' }
     ] },
     { label: 'Links & Guides', href: 'links.html' }

@@ -73,7 +73,8 @@ main.home { padding: 0; max-width: none; }
   function build(files) {
     var list = files.map(function (f) {
       var x = extra[f.toLowerCase()] || {}, p = fromName(f);
-      return { img: x.img || (FOLDER + '/' + f), title: x.title || p.name, builder: x.builder || '', era: x.era || p.era };
+      return { img: x.img || (FOLDER + '/' + encodeURIComponent(f)),   // encoded so names with # or other symbols still load
+              title: x.title || p.name, builder: x.builder || '', era: x.era || p.era };
     });
     Object.keys(extra).forEach(function (k) {
       if (!files.some(function (f) { return f.toLowerCase() === k; })) list.push(extra[k]);
