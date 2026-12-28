@@ -25,6 +25,16 @@ main.wrap { padding-block: 22px 32px; display: grid; grid-template-columns: minm
 .stopr input[type="color"] { width: 44px; height: 38px; padding: 2px; }
 .stopr input[type="text"] { font-family: var(--f-mono); text-transform: uppercase; }
 
+/* Pick from a screenshot */
+.drop { border: 1px dashed var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 8px; justify-items: start; font-size: 14px; }
+.drop.over { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--card)); }
+.shotwrap { max-height: 440px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--code); }
+.shotwrap canvas { display: block; max-width: 100%; height: auto; cursor: crosshair; }
+.shotwrap.full canvas { max-width: none; }
+.loupe { display: flex; align-items: center; gap: 10px; }
+.loupe canvas { width: 88px; height: 88px; border: 1px solid var(--line); border-radius: 8px; image-rendering: pixelated; flex: none; }
+.loupe code { font-family: var(--f-mono); font-weight: 600; }
+
 /* Palettes */
 .sw { display: flex; flex-wrap: wrap; gap: 6px; }
 .sw .c { position: relative; width: 64px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--card); padding: 0; }
@@ -66,6 +76,10 @@ ol.how { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px
 table.keys { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.keys td { padding: 5px 4px; border-top: 1px solid var(--line); vertical-align: top; }
 table.keys td:first-child { white-space: nowrap; font-family: var(--f-mono); font-weight: 600; width: 1%; padding-right: 12px; }
+table.keys td.mine { color: var(--teal); }
+.krow { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 10px; align-items: center; }
+.krow label { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+.krow input { font-family: var(--f-mono); }
 .credit { font-size: 12px; color: var(--soft); }
 </style>
 <script data-goatcounter="https://comfy-builders-guild.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -89,7 +103,24 @@ table.keys td:first-child { white-space: nowrap; font-family: var(--f-mono); fon
       <h2><span class="step">1</span>Pick a color</h2>
       <div class="stopr"><span class="lbl">Color</span><input type="color" id="cpick" aria-label="Color"><input type="text" id="hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex code"><button type="button" class="primary" id="copyhex">Copy</button></div>
       <p class="small muted" style="margin:0">Click the swatch to pick a color, or paste a hex code into the box.</p>
-      <div class="btns"><button type="button" id="savecol">Save to my colors</button></div>
+      <div class="btns"><button type="button" id="dropper" hidden>Pick from my screen</button><button type="button" id="savecol">Save to my colors</button></div>
+      <p class="small muted" id="droptip" style="margin:0" hidden>Have what you want showing before you click, on any monitor. The dropper works from a picture of your screens taken when you start. Click a spot to grab its color, or press Esc to cancel.</p>
+      <p class="small muted" id="nodrop" style="margin:0" hidden>Picking straight off your screen needs Chrome, Edge or Opera on a computer. In this browser, use a screenshot instead.</p>
+      <details id="shotbox">
+        <summary>Pick from a screenshot</summary>
+        <div class="fields" style="margin-top:10px">
+          <div class="drop" id="drop">
+            <span>Paste a screenshot here with Ctrl + V, drop an image in, or choose one. It stays on your device.</span>
+            <button type="button" id="shotpick">Choose an image</button>
+            <input type="file" id="shotfile" accept="image/*" hidden>
+          </div>
+          <div class="fields" id="shotui" hidden>
+            <div class="loupe"><canvas id="loupe" width="11" height="11" aria-hidden="true"></canvas><div><code id="shothex">Point at a color</code><div class="small muted">Click or tap the picture to use that color.</div></div></div>
+            <div class="shotwrap" id="shotwrap"><canvas id="shot" aria-label="Your screenshot"></canvas></div>
+            <div class="btns"><button type="button" id="shotzoom">Full size</button><button type="button" class="ghost" id="shotclear">Remove picture</button></div>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section class="card fields">
@@ -173,20 +204,14 @@ table.keys td:first-child { white-space: nowrap; font-family: var(--f-mono); fon
 
     <section class="card fields">
       <h2>Hotkeys</h2>
-      <table class="keys">
-        <tr><td>Shift + R</td><td>Color the piece you're looking at</td></tr>
-        <tr><td>Alt + R</td><td>Clear its color</td></tr>
-        <tr><td>Ctrl + R</td><td>Copy its color as your current color</td></tr>
-        <tr><td>Esc</td><td>Close the color picker</td></tr>
-      </table>
+      <table class="keys" id="keys"></table>
       <details>
         <summary>In the color picker's palette</summary>
-        <table class="keys" style="margin-top:8px">
-          <tr><td>Click</td><td>Use that color and close the picker</td></tr>
-          <tr><td>Shift + click</td><td>Use that color, picker stays open</td></tr>
-          <tr><td>Ctrl + click</td><td>Delete that color from the palette</td></tr>
-        </table>
+        <table class="keys" id="keys2" style="margin-top:8px"></table>
       </details>
+      <div class="fields" id="keyedit" hidden></div>
+      <div class="btns"><button type="button" id="keybtn">Change these to my hotkeys</button><button type="button" class="ghost" id="keyreset" hidden>Back to the mod's defaults</button></div>
+      <p class="small muted" id="keytip" style="margin:0" hidden>Type your keys, like Ctrl + G or Mouse 4. Leave a box empty to use the default. This only changes what the page shows you. To change the real hotkeys, press <b>F1</b> in game and open the ColorfulPieces section.</p>
       <p class="credit" style="margin:0">ColorfulPieces is a ComfyMods mod by redseiko.</p>
     </section>
   </div>
@@ -233,7 +258,7 @@ table.keys td:first-child { white-space: nowrap; font-family: var(--f-mono); fon
   var SRCS = PIECES.map(function (p) { return p.src; }).filter(function (s, i, a) { return a.indexOf(s) === i; }).sort();
 
   // ---- Saved state ----
-  function blank() { return { hex: '#4FC3F7', mine: [], cmd: 'change-color', radius: '5', picked: [], usepos: false, pos: ['', '', ''] }; }
+  function blank() { return { hex: '#4FC3F7', mine: [], cmd: 'change-color', radius: '5', picked: [], usepos: false, pos: ['', '', ''], keys: {} }; }
   var S; try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
   if (!S) S = blank(); else { var B0 = blank(); Object.keys(B0).forEach(function (k) { if (S[k] === undefined) S[k] = B0[k]; }); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -267,6 +292,56 @@ table.keys td:first-child { white-space: nowrap; font-family: var(--f-mono); fon
     if (S.mine.indexOf(S.hex) >= 0) { toast(S.hex + ' is already saved'); return; }
     S.mine.push(S.hex); save(); drawMine(); toast('Saved ' + S.hex);
   });
+
+  // ---- Step 1: dropper. Reads any monitor, but only Chrome, Edge and Opera on a computer have it ----
+  if ('EyeDropper' in window) {
+    $('dropper').hidden = false; $('droptip').hidden = false;
+    $('dropper').addEventListener('click', function () {
+      new window.EyeDropper().open().then(function (r) { setColor(r.sRGBHex); toast('Picked ' + S.hex); }, function (e) {
+        if (e && e.name === 'AbortError') return;   // Esc
+        $('shotbox').open = true; toast("The dropper couldn't start. Try a screenshot instead.");
+      });
+    });
+  } else { $('nodrop').hidden = false; $('shotbox').open = true; }
+
+  // ---- Step 1: pick from a screenshot (works in every browser, nothing is uploaded) ----
+  (function () {
+    var cv = $('shot'), cx = cv.getContext('2d', { willReadFrequently: true }), lp = $('loupe'), lx = lp.getContext('2d');
+    function load(file) {
+      if (!file || !/^image\//.test(file.type)) { toast("That isn't an image"); return; }
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        cv.width = img.naturalWidth; cv.height = img.naturalHeight; cx.drawImage(img, 0, 0); URL.revokeObjectURL(url);
+        $('shotui').hidden = false; $('shotbox').open = true; $('shothex').textContent = 'Point at a color'; lx.clearRect(0, 0, 11, 11);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); toast("Couldn't open that image"); };
+      img.src = url;
+    }
+    function at(e) {
+      var b = cv.getBoundingClientRect();
+      var x = Math.min(cv.width - 1, Math.max(0, Math.floor((e.clientX - b.left) * cv.width / b.width)));
+      var y = Math.min(cv.height - 1, Math.max(0, Math.floor((e.clientY - b.top) * cv.height / b.height)));
+      var d = cx.getImageData(x, y, 1, 1).data;
+      var h = '#' + [d[0], d[1], d[2]].map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join('').toUpperCase();
+      lx.imageSmoothingEnabled = false; lx.clearRect(0, 0, 11, 11); lx.drawImage(cv, x - 5, y - 5, 11, 11, 0, 0, 11, 11);
+      $('shothex').textContent = h;
+      return h;
+    }
+    cv.addEventListener('pointermove', at);
+    cv.addEventListener('click', function (e) { var h = at(e); setColor(h); toast('Picked ' + h); });
+    $('shotpick').addEventListener('click', function () { $('shotfile').click(); });
+    $('shotfile').addEventListener('change', function () { if (this.files[0]) load(this.files[0]); this.value = ''; });
+    document.addEventListener('paste', function (e) {
+      var f = Array.prototype.filter.call((e.clipboardData && e.clipboardData.files) || [], function (x) { return /^image\//.test(x.type); })[0];
+      if (f) { e.preventDefault(); load(f); }   // text pastes are left alone
+    });
+    var dz = $('drop');
+    ['dragenter', 'dragover'].forEach(function (n) { dz.addEventListener(n, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (n) { dz.addEventListener(n, function (e) { e.preventDefault(); dz.classList.remove('over'); }); });
+    dz.addEventListener('drop', function (e) { if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); });
+    $('shotzoom').addEventListener('click', function () { this.textContent = $('shotwrap').classList.toggle('full') ? 'Fit to page' : 'Full size'; });
+    $('shotclear').addEventListener('click', function () { cv.width = cv.height = 0; $('shotui').hidden = true; });
+  })();
 
   // ---- Step 2: my colors ----
   function drawMine() {
@@ -377,8 +452,54 @@ table.keys td:first-child { white-space: nowrap; font-family: var(--f-mono); fon
   var resetArm = 0;
   $('reset').addEventListener('click', function () {
     if (Date.now() - resetArm > 4000) { resetArm = Date.now(); this.textContent = 'Click again to reset'; var b = this; setTimeout(function () { b.textContent = 'Start over'; }, 4000); return; }
-    var keep = S.mine; S = blank(); S.mine = keep; save(); this.textContent = 'Start over'; resetArm = 0; syncInputs(); toast('Command reset. Your saved colors are still here.');
+    var keep = S.mine, keepKeys = S.keys; S = blank(); S.mine = keep; S.keys = keepKeys; save(); this.textContent = 'Start over'; resetArm = 0; syncInputs(); toast('Command reset. Your saved colors and hotkeys are still here.');
   });
+
+  // ---- Hotkeys: the mod's defaults, with the player's own on top. Edit the defaults here if the mod changes ----
+  var KEYS = [
+    { id: 'change', def: 'Shift + R', what: "Color the piece you're looking at" },
+    { id: 'clear', def: 'Alt + R', what: 'Clear its color' },
+    { id: 'copy', def: 'Ctrl + R', what: 'Copy its color as your current color' },
+    { id: 'picker', def: '', what: 'Open the color picker' },   // the mod has this one, but it starts with no key
+    { fixed: 'Esc', what: 'Close the color picker' }
+  ];
+  var KEYS2 = [
+    { fixed: 'Click', what: 'Use that color and close the picker' },
+    { id: 'select', def: 'Shift', after: ' + click', what: 'Use that color, picker stays open' },
+    { id: 'delete', def: 'Ctrl', after: ' + click', what: 'Delete that color from the palette' }
+  ];
+  function drawKeys() {
+    function table(list) {
+      return list.map(function (k) {
+        var own = k.id && S.keys[k.id], t = k.fixed || own || k.def;
+        return '<tr><td' + (own ? ' class="mine"' : '') + '>' + (t ? esc(t + (k.after || '')) : 'Not set') + '</td><td>' + esc(k.what) + '</td></tr>';
+      }).join('');
+    }
+    $('keys').innerHTML = table(KEYS); $('keys2').innerHTML = table(KEYS2);
+    $('keyreset').hidden = !Object.keys(S.keys).length;
+  }
+  $('keyedit').innerHTML = KEYS.concat(KEYS2).filter(function (k) { return k.id; }).map(function (k) {
+    return '<div class="krow"><label for="key-' + k.id + '">' + esc(k.what) + (k.after ? ' (key held while you click)' : '') + '</label><input id="key-' + k.id + '" data-key="' + k.id + '" maxlength="30" autocomplete="off" spellcheck="false" placeholder="' + esc(k.def || 'Not set') + '"></div>';
+  }).join('');
+  function setKey(el) { var v = el.value.trim(); if (v) S.keys[el.dataset.key] = v; else delete S.keys[el.dataset.key]; save(); drawKeys(); }
+  function fillKeys() { document.querySelectorAll('[data-key]').forEach(function (el) { el.value = S.keys[el.dataset.key] || ''; }); }
+  $('keyedit').addEventListener('input', function (e) { setKey(e.target); });
+  $('keyedit').addEventListener('keydown', function (e) {
+    // Pressing the real hotkey in the box writes it out, so Ctrl + R doesn't reload the page. Copy, paste and undo still work.
+    if (!e.target.dataset.key || e.metaKey || e.getModifierState('AltGraph')) return;
+    var m = /^(?:Key|Digit)([A-Z0-9])$/.exec(e.code), f = /^F\d+$/.exec(e.code), key = m ? m[1] : f ? f[0] : '';
+    if (!key || !(f || e.ctrlKey || e.altKey) || (e.ctrlKey && !e.altKey && !e.shiftKey && 'ACVXZY'.indexOf(key) >= 0)) return;
+    e.preventDefault();
+    e.target.value = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', key].filter(Boolean).join(' + ');
+    setKey(e.target);
+  });
+  $('keybtn').addEventListener('click', function () {
+    var show = $('keyedit').hidden;
+    $('keyedit').hidden = !show; $('keytip').hidden = !show;
+    this.textContent = show ? 'Done' : 'Change these to my hotkeys';
+  });
+  $('keyreset').addEventListener('click', function () { S.keys = {}; save(); fillKeys(); drawKeys(); toast('Showing the default hotkeys'); });
+  fillKeys(); drawKeys();
 
   // Minimize / expand: every card gets a button; the choice is remembered on this device
   (function () {
